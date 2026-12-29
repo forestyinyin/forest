@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><title>卧室 · 3D 林间小院</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden}body{background:#253329;color:#ece9dc;font-family:system-ui,"PingFang SC",sans-serif}#scene{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}header{position:absolute;top:0;left:0;right:0;z-index:2;padding:20px 23px;display:flex;align-items:center;justify-content:space-between;gap:14px;pointer-events:none}header>*{pointer-events:auto}a{color:#e3e8d7;text-decoration:none;font-size:14px}h1{font:400 clamp(19px,3.2vw,30px) Georgia,"Songti SC",serif;margin:0}button{border:1px solid #c4d0a85a;background:#334234;color:#f3efdf;padding:10px 14px;border-radius:9px;font:inherit;cursor:pointer;touch-action:manipulation}button:hover,button.active{background:#778565;color:#fff}button:focus-visible,a:focus-visible{outline:2px solid #e8cd9a;outline-offset:3px}#tools{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);display:flex;gap:7px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:94%;background:#233127e6;padding:8px;border:1px solid #ffffff20;border-radius:13px}#hint{position:absolute;left:50%;bottom:108px;transform:translateX(-50%);width:max-content;max-width:90%;text-align:center;color:#d8ddcb;font-size:13px;pointer-events:none;text-shadow:0 2px 5px #000}#info{position:absolute;right:20px;top:86px;width:220px;max-width:45%;background:#202c23e8;border:1px solid #d6dbc329;padding:17px;border-radius:12px;display:none}#info h2{font-size:17px;margin:0 0 6px;font-weight:500}#info p{font-size:13px;color:#d7dacb;line-height:1.6;margin:0}#walkpad{display:none;position:absolute;left:18px;bottom:110px;grid-template-columns:repeat(3,45px);gap:5px}#walkpad button{padding:10px;font-size:19px}#err{display:none;position:absolute;inset:24%;background:#26352a;color:#fff;z-index:5;padding:25px;text-align:center;border-radius:12px}@media(max-width:600px){header{padding:12px}header a{font-size:12px}#tools{bottom:12px;gap:5px}#tools button{font-size:12px;padding:9px}#hint{bottom:95px;font-size:11px}#info{top:62px;right:10px;max-width:58%}#walkpad{bottom:100px;left:10px}}
+</style></head><body><canvas id="scene" aria-label="可旋转、可走动的三维卧室"></canvas>
+<header><a href="index.html">← 回小院</a><h1>林间小院 · 卧室</h1><a href="bedroom.html">原版画面</a></header>
+<section id="info" aria-live="polite"><h2 id="infoTitle"></h2><p id="infoText"></p></section>
+<div id="hint">拖动旋转 · 滚轮或双指缩放 · 点击家具</div>
+<div id="walkpad"><span></span><button data-key="w" aria-label="向前">↑</button><span></span><button data-key="a" aria-label="向左">←</button><button data-key="s" aria-label="向后">↓</button><button data-key="d" aria-label="向右">→</button></div>
+<nav id="tools" aria-label="操作"><button id="orbit" class="active">俯瞰</button><button id="walk">走进房间</button><button id="drawer">抽屉</button><button id="fire">炉火</button><button id="night">夜晚</button><button id="reset">复位</button></nav>
+<div id="err">这个浏览器暂时无法启动 3D。<br><a href="bedroom.html">返回原版卧室</a></div>
+<script>
+'use strict';
+const canvas=document.getElementById('scene'),gl=canvas.getContext('webgl',{antialias:true,alpha:false});
+if(!gl){document.getElementById('err').style.display='block';throw Error('WebGL unavailable')}
+const V=`attribute vec3 p;attribute vec3 n;uniform mat4 vp;uniform vec3 center;uniform vec3 scale;uniform float spin;varying vec3 normal;varying vec3 world;varying vec3 local;void main(){float c=cos(spin),s=sin(spin);vec3 v=p*scale;v=vec3(c*v.x+s*v.z,v.y,-s*v.x+c*v.z);vec3 q=n/scale;normal=normalize(vec3(c*q.x+s*q.z,q.y,-s*q.x+c*q.z));world=v+center;local=p;gl_Position=vp*vec4(world,1.0);}`;
+const F=`precision mediump float;uniform vec3 color;uniform float kind;uniform float light;uniform float glow;varying vec3 normal;varying vec3 world;varying vec3 local;void main(){vec3 N=normalize(normal);float d=max(0.,dot(N,normalize(vec3(0.3,0.85,0.56))));float shade=(0.47+0.53*d)*light;float grain=1.;if(kind>0.5&&kind<1.5){grain=0.94+0.065*sin(world.x*54.+sin(world.z*14.)*1.4)+0.035*sin(world.y*93.+world.z*18.);}else if(kind>1.5&&kind<2.5){grain=.96+.035*sin(world.x*86.+world.z*72.+sin(world.y*60.));}else if(kind>2.5){grain=.96+.04*sin(world.x*115.)*sin(world.z*115.);}vec3 c=color*shade*grain+glow*vec3(1.,.45,.13);gl_FragColor=vec4(c,1.);}`;
+function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
+const prog=gl.createProgram();gl.attachShader(prog,shader(gl.VERTEX_SHADER,V));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,F));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);
+const u={};for(let name of ['vp','center','scale','spin','color','kind','light','glow'])u[name]=gl.getUniformLocation(prog,name);
+const ap=gl.getAttribLocation(prog,'p'),an=gl.getAttribLocation(prog,'n');
+function mesh(data){let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);return {buffer:b,count:data.length/6}}
+let cv=[];const faces=[[[1,0,0],[[.5,-.5,-.5],[.5,.5,-.5],[.5,.5,.5],[.5,-.5,.5]]],[[-1,0,0],[[-.5,-.5,.5],[-.5,.5,.5],[-.5,.5,-.5],[-.5,-.5,-.5]]],[[0,1,0],[[-.5,.5,-.5],[-.5,.5,.5],[.5,.5,.5],[.5,.5,-.5]]],[[0,-1,0],[[-.5,-.5,.5],[-.5,-.5,-.5],[.5,-.5,-.5],[.5,-.5,.5]]],[[0,0,1],[[-.5,-.5,.5],[.5,-.5,.5],[.5,.5,.5],[-.5,.5,.5]]],[[0,0,-1],[[.5,-.5,-.5],[-.5,-.5,-.5],[-.5,.5,-.5],[.5,.5,-.5]]]];
+for(const [n,ps] of faces)for(const i of [0,1,2,0,2,3])cv.push(...ps[i],...n);const cube=mesh(cv);
+let cy=[];function cvtx(x,y,z,nx,ny,nz){cy.push(x,y,z,nx,ny,nz)}for(let i=0;i<32;i++){let a=i*Math.PI/16,b=(i+1)*Math.PI/16,A=[Math.cos(a),Math.sin(a)],B=[Math.cos(b),Math.sin(b)];for(let [v,y] of [[A,-.5],[B,-.5],[B,.5],[A,-.5],[B,.5],[A,.5]])cvtx(v[0]*.5,y,v[1]*.5,v[0],0,v[1]);for(let y of [-.5,.5]){cvtx(0,y,0,0,y*2,0);cvtx(A[0]*.5,y,A[1]*.5,0,y*2,0);cvtx(B[0]*.5,y,B[1]*.5,0,y*2,0)}}const cylinder=mesh(cy);
+function color(s){return [parseInt(s.slice(0,2),16)/255,parseInt(s.slice(2,4),16)/255,parseInt(s.slice(4,6),16)/255]}
+const objects=[];function shape(m,x,y,z,w,h,d,c,k=0,id='',spin=0){const o={mesh:m,center:[x,y,z],base:[x,y,z],scale:[w,h,d],color:color(c),kind:k,id,spin,glow:0,visible:true};objects.push(o);return o}
+const box=(...a)=>shape(cube,...a), cyl=(...a)=>shape(cylinder,...a);
+const wood='96683e',darkwood='64472c',earth='c39a70',trim='795637',cloth='c8bfa6',green='78865c';
+box(0,-.18,0,5.1,.30,4.5,'69634b',2);
+for(let i=0;i<22;i++)box(-2.45+i*.232,-.015,0,.226,.09,4.36,['a98055','b58a5c','9c754e','ad8357'][i%4],1);
+const walls=[];function wall(x,y,z,w,h,d){let o=box(x,y,z,w,h,d,earth,2);walls.push(o);return o}
+wall(-2.52,1.35,0,.17,2.7,4.5);wall(0,.43,-2.22,5.12,.86,.17);wall(0,2.48,-2.22,5.12,.44,.17);wall(-1.49,1.65,-2.22,2.15,1.58,.17);wall(2.24,1.65,-2.22,.60,1.58,.17);wall(.00,1.65,-2.22,.50,1.58,.17);
+box(-2.5,2.72,0,.25,.15,4.55,trim,1);box(0,2.72,-2.22,5.25,.15,.25,trim,1);
+box(-2.40,.11,0,.07,.18,4.33,trim,1);box(0,.11,-2.12,5,.18,.07,trim,1);
+// Window opening, frame and a simple forest beyond.
+for(let x of [.25,1.04,1.83])box(x,1.66,-2.17,.07,1.65,.13,darkwood,1);
+for(let y of [.85,1.64,2.45])box(1.04,y,-2.17,1.65,.07,.13,darkwood,1);
+box(1.04,.83,-2.05,1.8,.12,.38,wood,1);
+box(1.04,1.65,-2.29,1.58,1.57,.025,'95b5a3',0);
+for(let i=0;i<13;i++){let x=.27+i*.123,y=1.2+(Math.sin(i*6.1)*.32);box(x,y,-2.25,.035,1.1,.03,'657b52');cyl(x,y+.2,-2.24,.19,.42,.05,['65865c','809c66','537b58'][i%3]);}
+// sleeping nook; two drawers can slide outward
+box(-1.76,.22,-.22,1.20,.39,2.14,darkwood,1,'bed');
+box(-1.76,.44,-.22,1.26,.12,2.19,wood,1,'bed');
+box(-1.76,.57,-.22,1.16,.17,2.09,cloth,3,'bed');
+box(-1.76,.71,-1.00,1.02,.16,.43,'e9e1c9',3,'bed');
+box(-1.76,.69,.15,1.19,.1,1.29,green,3,'bed');
+box(-1.76,.62,.79,1.21,.20,.08,green,3,'bed');
+box(-1.76,.63,-1.31,1.24,.83,.11,darkwood,1,'bed');
+const drawers=[];for(let z of [-.73,.34]){drawers.push(box(-1.12,.22,z,.11,.29,.95,wood,1,'drawer'));drawers.push(box(-1.05,.235,z,.04,.055,.22,'30291d',0,'drawer'));drawers.push(box(-1.42,.08,z,.51,.07,.91,wood,1,'drawer'))}
+// Inset wall bookshelf above bed
+for(let y of [1.16,1.6,2.04,2.46])box(-2.30,y,-.68,.38,.07,1.25,wood,1,'books');
+for(let z of [-1.27,-.08])box(-2.30,1.81,z,.39,1.35,.07,darkwood,1,'books');
+let bc=['c1a675','7d8660','694c3b','aa795e','a9a28b','879799'];for(let row=0;row<3;row++)for(let i=0;i<8;i++){let h=.24+.10*Math.abs(Math.sin(i*3+row)),z=-1.19+i*.137;box(-2.27,1.2+row*.44+h/2,z,.26,h,.105,bc[(row+i)%bc.length],0,'books');box(-2.125,1.2+row*.44+h*.30,z,.008,.015,.086,'d7c5a1',0,'books')}
+// Rocket stove
+cyl(-.52,.43,-1.62,.81,.85,.81,'ae8255',2,'stove');cyl(-.52,.91,-1.62,.65,.22,.65,'b5895d',2,'stove');
+cyl(-.52,1.62,-1.62,.14,1.42,.14,'403c33',0,'stove');
+box(-.52,2.36,-1.85,.14,.14,.55,'403c33',0,'stove');
+box(-.52,.41,-1.22,.39,.34,.07,'36332e',0,'stove');box(-.52,.41,-1.174,.28,.23,.035,'211d16',0,'stove');
+const ember=box(-.52,.40,-1.148,.22,.17,.018,'e17329',0,'stove');ember.visible=false;
+box(-.36,.41,-1.12,.045,.07,.07,'887053',0,'stove');
+// desk and chair
+box(1.43,.83,-1.54,1.65,.11,.72,wood,1,'desk');for(let x of [.72,2.14])for(let z of [-1.82,-1.26])box(x,.39,z,.10,.79,.10,darkwood,1,'desk');
+box(1.35,.91,-1.49,.59,.045,.36,'514f46',0,'desk');box(1.35,1.11,-1.66,.59,.37,.045,'423e35',0,'desk');box(1.35,1.11,-1.632,.52,.29,.012,'657c73',0,'desk');box(1.86,.902,-1.34,.12,.024,.23,'333936',0,'desk');box(1.86,.918,-1.34,.105,.008,.19,'7a8f80',0,'desk');
+box(1.41,.47,-.70,.52,.11,.51,wood,1,'chair');for(let x of [1.21,1.61])for(let z of [-.89,-.51])box(x,.22,z,.065,.44,.065,darkwood,1,'chair');for(let x of [1.20,1.62])box(x,.76,-.48,.065,.6,.065,darkwood,1,'chair');box(1.41,.95,-.48,.49,.19,.07,wood,1,'chair');
+// modest bedside woven rug and plant
+box(.38,.047,.72,1.03,.027,1.62,'9c936f',3);for(let i=0;i<12;i++)box(.38,.064,.02+i*.13,1.03,.012,.028,'a9a17b',3);
+cyl(2.08,.17,1.65,.37,.32,.37,'96705a',2);cyl(2.08,.33,1.65,.34,.025,.34,'463e2b');for(let i=0;i<8;i++){let a=i*.785;cyl(2.08+Math.sin(a)*.11,.53+Math.cos(a)*.07,1.65+Math.cos(a)*.11,.12,.38,.10,'71945f')}
+// vector camera mathematics
+const sub=(a,b)=>a.map((x,i)=>x-b[i]), dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>{let l=Math.hypot(...a)||1;return a.map(x=>x/l)}, add=(a,b)=>a.map((x,i)=>x+b[i]),mul=(a,s)=>a.map(x=>x*s);
+function view(eye,look){const z=norm(sub(eye,look)),x=norm(cross([0,1,0],z)),y=cross(z,x);return [x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,eye),-dot(y,eye),-dot(z,eye),1]}
+function perspective(fov,aspect){let f=1/Math.tan(fov/2),n=.08,far=60;return [f/aspect,0,0,0,0,f,0,0,0,0,(far+n)/(n-far),-1,0,0,2*far*n/(n-far),0]}
+function mm(a,b){let c=Array(16).fill(0);for(let j=0;j<4;j++)for(let i=0;i<4;i++)for(let k=0;k<4;k++)c[j*4+i]+=a[k*4+i]*b[j*4+k];return c}
+function project(m,v){let q=[...v,1],r=[0,0,0,0];for(let i=0;i<4;i++)for(let j=0;j<4;j++)r[i]+=m[j*4+i]*q[j];return r}
+let az=.58,el=.65,dist=8.5,mode='orbit',eye=[0,1.56,1.6],yaw=0,pitch=-.1,night=false,opened=false,lit=false,drawerAmt=0,cam,look,vp,aspect=1;const target=[0,1.0,0],keys=new Set;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const info=(title,body)=>{document.getElementById('infoTitle').textContent=title;document.getElementById('infoText').textContent=body;document.getElementById('info').style.display='block'};
+function toggleDrawer(){opened=!opened;document.getElementById('drawer').classList.toggle('active',opened);info('床下的木抽屉',opened?'抽屉打开了。里面可以放衣服和被褥。':'抽屉已经关上。')}
+function toggleFire(){lit=!lit;ember.visible=lit;document.getElementById('fire').classList.toggle('active',lit);info('火箭炕',lit?'炉火点亮了。':'炉火熄灭了。')}
+function modeSet(m){mode=m;document.getElementById('orbit').classList.toggle('active',m==='orbit');document.getElementById('walk').classList.toggle('active',m==='walk');document.getElementById('walkpad').style.display=m==='walk'?'grid':'none';document.getElementById('hint').textContent=m==='orbit'?'拖动旋转 · 滚轮或双指缩放 · 点击家具':'拖动看四周 · WASD / 方向键行走 · 点击家具';document.getElementById('info').style.display='none';keys.clear()}
+document.getElementById('orbit').onclick=()=>modeSet('orbit');document.getElementById('walk').onclick=()=>{eye=[.15,1.56,1.65];yaw=0;pitch=-.10;modeSet('walk')};document.getElementById('drawer').onclick=toggleDrawer;document.getElementById('fire').onclick=toggleFire;document.getElementById('night').onclick=()=>{night=!night;document.getElementById('night').classList.toggle('active',night);document.getElementById('night').textContent=night?'白天':'夜晚'};
+document.getElementById('reset').onclick=()=>{az=.58;el=.65;dist=8.5;modeSet('orbit');opened=false;lit=false;ember.visible=false;night=false;for(let id of ['drawer','fire','night'])document.getElementById(id).classList.remove('active');document.getElementById('night').textContent='夜晚'};
+window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)&&mode==='walk'){e.preventDefault();keys.add(k)}});window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>keys.clear());for(let b of document.querySelectorAll('[data-key]')){b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys.add(b.dataset.key)};for(let evt of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(evt,()=>keys.delete(b.dataset.key))}
+let pointers=new Map,dragged=false,lastGap=0;
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);if(pointers.size===1)dragged=false;else if(pointers.size===2){const [a,b]=[...pointers.values()];lastGap=Math.hypot(a[0]-b[0],a[1]-b[1]);dragged=true}};
+canvas.onpointermove=e=>{if(!pointers.has(e.pointerId))return;let old=pointers.get(e.pointerId),dx=e.clientX-old[0],dy=e.clientY-old[1];pointers.set(e.pointerId,[e.clientX,e.clientY]);if(Math.abs(dx)+Math.abs(dy)>1)dragged=true;if(pointers.size===2){let [a,b]=[...pointers.values()],gap=Math.hypot(a[0]-b[0],a[1]-b[1]);if(mode==='orbit'&&lastGap>0)dist=clamp(dist*lastGap/gap,4.8,14);lastGap=gap;return}if(mode==='orbit'){az-=dx*.008;el=clamp(el+dy*.007,.16,1.4)}else{yaw-=dx*.006;pitch=clamp(pitch-dy*.006,-1.13,1.13)}};
+canvas.onpointerup=e=>{if(!dragged&&pointers.size===1)pick(e.clientX,e.clientY);pointers.delete(e.pointerId)};canvas.onpointercancel=e=>pointers.delete(e.pointerId);canvas.addEventListener('wheel',e=>{e.preventDefault();if(mode==='orbit')dist=clamp(dist*Math.exp(e.deltaY*.001),4.8,14)},{passive:false});
+// Ray-box hit test using the camera basis. Ignore invisible parts and choose closest target.
+function pick(px,py){if(!vp)return;let r=canvas.getBoundingClientRect(),sx=(px-r.left)/r.width*2-1,sy=1-(py-r.top)/r.height*2;let forward=norm(sub(look,cam)),right=norm(cross(forward,[0,1,0])),up=cross(right,forward),t=Math.tan(.75/2),dir=norm(add(forward,add(mul(right,sx*t*aspect),mul(up,sy*t))));let best=null,near=Infinity;
+for(let o of objects){if(!o.visible||!o.id)continue;let lo=0,hi=100;for(let i=0;i<3;i++){let min=o.center[i]-o.scale[i]/2,max=o.center[i]+o.scale[i]/2;if(Math.abs(dir[i])<1e-6){if(cam[i]<min||cam[i]>max){lo=101;break}}else{let a=(min-cam[i])/dir[i],b=(max-cam[i])/dir[i];lo=Math.max(lo,Math.min(a,b));hi=Math.min(hi,Math.max(a,b));if(lo>hi)break}}if(lo<=hi&&lo<near){near=lo;best=o.id}}
+if(best==='drawer')toggleDrawer();else if(best==='stove')toggleFire();else if(best==='books')info('内嵌书架','这里以后可以放我的书、文章和通往其他世界的入口。');else if(best==='bed')info('小木床','低矮的单人床，床下是两只大木抽屉。');else if(best==='desk')info('我的书桌','一张简单的木桌，上面放着电脑和手机。');else if(best==='chair')info('木椅','可以坐在这里阅读、写作。');else document.getElementById('info').style.display='none'}
+gl.enable(gl.DEPTH_TEST);let prev=performance.now();
+function render(now){let dt=Math.min((now-prev)/1000,.05);prev=now;
+let dpr=Math.min(window.devicePixelRatio||1,2),w=Math.round(canvas.clientWidth*dpr),h=Math.round(canvas.clientHeight*dpr);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}gl.viewport(0,0,w,h);aspect=w/Math.max(h,1);
+if(mode==='orbit'){cam=add(target,[dist*Math.cos(el)*Math.sin(az),dist*Math.sin(el),dist*Math.cos(el)*Math.cos(az)]);look=target}else{let f=Number(keys.has('w')||keys.has('arrowup'))-Number(keys.has('s')||keys.has('arrowdown')),s=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));let dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*dt*1.6,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*dt*1.6;let nx=clamp(eye[0]+dx,-2.16,2.16),nz=clamp(eye[2]+dz,-1.88,1.9);function free(x,z){return !(x<-1.04&&z>-1.42&&z<.95)&&!(x>.52&&z<-1.08)&&!(x>-.98&&x<-.08&&z<-1.13)}if(free(nx,eye[2]))eye[0]=nx;if(free(eye[0],nz))eye[2]=nz;cam=eye;look=add(eye,[-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch)])}
+vp=mm(perspective(.75,aspect),view(cam,look));gl.uniformMatrix4fv(u.vp,false,new Float32Array(vp));gl.clearColor(...(night?[.07,.105,.115,1]:[.145,.205,.16,1]));gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+drawerAmt+=(Number(opened)-drawerAmt)*Math.min(1,dt*8);for(let o of drawers)o.center[0]=o.base[0]+drawerAmt*.49;ember.glow=lit?.32+.12*Math.sin(now*.016):0;
+let lastMesh=null;for(let o of objects){if(!o.visible)continue;if(o.mesh!==lastMesh){lastMesh=o.mesh;gl.bindBuffer(gl.ARRAY_BUFFER,o.mesh.buffer);gl.enableVertexAttribArray(ap);gl.enableVertexAttribArray(an);gl.vertexAttribPointer(ap,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(an,3,gl.FLOAT,false,24,12)}gl.uniform3fv(u.center,o.center);gl.uniform3fv(u.scale,o.scale);gl.uniform1f(u.spin,o.spin);gl.uniform3fv(u.color,o.color);gl.uniform1f(u.kind,o.kind);let light=night?.48:1.0;if(lit){let dd=Math.hypot(o.center[0]+.52,o.center[2]+1.22);light+=.18*Math.exp(-dd*1.1)}gl.uniform1f(u.light,light);gl.uniform1f(u.glow,o.glow||0);gl.drawArrays(gl.TRIANGLES,0,o.mesh.count)}requestAnimationFrame(render)}
+requestAnimationFrame(render);
+</script></body></html>
