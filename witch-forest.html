@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>森林女巫的家</title>
+<meta name="claude:search" content="一间黄昏森林里的 3D 土团房（cob house），个人主页。访客可以拖动旋转，推门进屋，点书、炉子、草药等物件看主人的文字，也可以顺着路牌去城里的住处。画面是低多边形的圆形小屋、苔藓屋顶、炊烟和萤火虫。A 3D witch's cottage personal homepage.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&display=swap">
+<style>
+/* 一个固定的黄昏配色，不随深浅主题变化 */
+:root{--night:#2b2440;--cream:#fbeeda;--moss:#55663a;--fire:#f2914a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;color-scheme:dark;color:var(--cream);background:linear-gradient(#2f2a52,#7d4f73 38%,#e08a6a 62%,#4a4a3a 78%);font:16px/1.75 "Songti SC","Noto Serif SC","Source Han Serif SC",serif}
+button,a{font:inherit;color:inherit}
+button:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid var(--fire);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+header{position:fixed;top:0;left:0;right:0;padding:22px max(4vw,18px);pointer-events:none}
+h1{margin:0;font:400 clamp(34px,6vw,52px)/1.05 "ZCOOL XiaoWei","Songti SC",serif}
+header p{margin:8px 0 0;max-width:22em;text-shadow:0 1px 6px #2b2440}
+</style>
+<canvas id="c" aria-label="可以拖动旋转的森林小屋"></canvas>
+<header><h1 id="title">森林女巫的家</h1><p id="hint">拖动转一转，点木门进屋。</p></header>
+
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;padding:16px max(4vw,16px) 22px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+nav button,nav a,#card a{min-height:44px;padding:8px 18px;border:0;border-radius:22px;background:var(--night);color:var(--cream);text-decoration:none;cursor:pointer}
+nav .main,#card a{background:var(--fire);color:#2a1710;font-weight:700}
+nav button:hover,nav a:hover{filter:brightness(1.15)}
+#card{position:fixed;right:max(4vw,16px);top:50%;transform:translateY(-50%);width:min(360px,calc(100vw - 32px));max-height:70vh;overflow:auto;padding:24px;border-radius:26px 20px 30px 18px;background:var(--cream);color:#33261f}
+#card[hidden]{display:none}
+#card h2{margin:0 44px 10px 0;font:400 28px/1.2 "ZCOOL XiaoWei","Songti SC",serif}
+#card p{margin:0 0 12px;white-space:pre-line}
+#card a{display:inline-block}#card a[hidden]{display:none}
+#x{position:absolute;top:14px;right:14px;width:44px;height:44px;border:0;border-radius:50%;background:#ecd6b5;color:#33261f;font-size:22px;line-height:1;cursor:pointer}
+@media(max-width:700px){#card{top:auto;bottom:150px;right:16px;transform:none;max-height:42vh;padding:20px}nav{gap:8px}nav button,nav a{padding:8px 14px}}
+</style>
+<!-- Reality portal: leaves all existing forest interactions unchanged. -->
+<style>
+#return-bedroom{position:fixed;z-index:5;right:max(4vw,16px);top:22px;padding:8px 16px;border:1px solid #fbeeda70;border-radius:22px;background:#2b2440dc;color:#fbeeda;text-decoration:none;box-shadow:0 3px 14px #2b244055;font-size:14px;line-height:1.5}
+#return-bedroom:hover{background:#433653}
+@media(max-width:700px){header{padding-top:68px}#return-bedroom{top:12px;right:16px}}
+</style>
+<a id="return-bedroom" href="bedroom.html">← 回现实山居</a>
+<script>
+(function(){const source=new URLSearchParams(location.search).get('from');if(source==='3d')document.getElementById('return-bedroom').href='bedroom-3d.html';})();
+</script>
+<nav id="nav" aria-label="小屋"></nav>
+<section id="card" hidden aria-live="polite"><button id="x" aria-label="关上">×</button><h2 id="ct"></h2><p id="cp"></p><a id="ca" target="_blank" rel="noopener" hidden></a></section>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
+<script>
+{
+/* ========= 要改文字，只改这里 ========= */
+const CITY = 'https://gxgu2003-hash.github.io/chuanmen/index.html';
+const TEXT = {
+  books:  ['墙龛里的书', '正在把论文改成一本书，写的是乡村。\n\n（示例文字，等主人来写）'],
+  stove:  ['炉火边', '最近在想：一个人住，门怎样才算开着？\n\n（示例文字，等主人来写）'],
+  herbs:  ['梁上的草药', '晒干的田野笔记。一束是一个地方，一片叶子是一句听来的话。\n\n（示例文字，等主人来写）'],
+  jars:   ['瓶瓶罐罐', '装短的想法。攒满一瓶，就拿去炉子上煮成文章。\n\n（示例文字，等主人来写）'],
+  desk:   ['窗下的书桌', '可以在这里留下联系方式，让客人写信来。\n\n（示例文字，等主人来写）'],
+  cat:    ['床上的猫', '它不看书，只看火。'],
+  garden: ['药草园', '艾草、薄荷、蕨。认得名字的，和还不认得的。'],
+  sign:   ['往城里的路', '我在城里也有一间住处，在朋友的村子里。顺着这条路走过去就是。']
+};
+/* ===================================== */
+
+const $ = i => document.getElementById(i), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+let inside = false;
+const cam = {t:-.42, p:1.33, r:12.5}, now = {t:-.42, p:1.33, r:12.5, y:1.5, k:0};
+
+function show(k){
+  const [h,p] = TEXT[k];
+  $('ct').textContent = h; $('cp').textContent = p; $('card').hidden = false;
+  $('ca').hidden = k !== 'sign'; $('ca').href = CITY; $('ca').textContent = '去城里的住处';
+  if (inside && spot[k] !== undefined){ // 转到能看见它的方向
+    let d = spot[k] + Math.PI - cam.t; d = Math.atan2(Math.sin(d), Math.cos(d)); cam.t += d;
+  }
+}
+const spot = {books:2.45, stove:1.65, herbs:Math.PI, jars:-1.15, desk:-2.95, cat:-2.05};
+function nav(){
+  const items = inside ? [['out','出门','main'],['books','书'],['stove','炉火'],['herbs','草药'],['jars','瓶罐'],['desk','书桌'],['cat','猫']]
+                       : [['in','推门进屋','main'],['garden','药草园'],['sign','去城里的住处']];
+  $('nav').innerHTML = items.map(([k,l,c]) => `<button data-k="${k}" class="${c||''}">${l}</button>`).join('');
+}
+function act(k){
+  if (k === 'in' || k === 'out'){
+    inside = k === 'in'; $('card').hidden = true; nav();
+    Object.assign(cam, inside ? {t:.35, p:.72, r:7.4} : {t:-.42, p:1.33, r:12.5});
+    $('hint').textContent = inside ? '点屋里的东西看看。' : '拖动转一转，点木门进屋。';
+  } else show(k);
+}
+$('nav').onclick = e => { const b = e.target.closest('button'); if (b) act(b.dataset.k); };
+$('x').onclick = () => $('card').hidden = true;
+addEventListener('keydown', e => { if (e.key === 'Escape') $('card').hidden = true; });
+nav();
+
+let R;
+try { R = new THREE.WebGLRenderer({canvas:$('c'), antialias:true, alpha:true}); }
+catch (e) { $('hint').textContent = '这台设备打不开 3D 画面，不过下面的按钮都能点。'; }
+if (R) {
+const T = THREE, S = new T.Scene(), C = new T.PerspectiveCamera(38, 1, .1, 120);
+S.fog = new T.Fog(0xa8687a, 15, 46);
+R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
+let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const mat = (c, o) => new T.MeshStandardMaterial({color:c, roughness:1, flatShading:true, ...o});
+const M = {clay:mat(0xe0bd8c,{flatShading:false}), wood:mat(0x7a4c2c), dark:mat(0x4a2d1e), moss:mat(0x6f8a3e), stone:mat(0x9a8d86), glow:mat(0xffc46b,{emissive:0xff9a3c,emissiveIntensity:1.1}), cloth:mat(0xa8433a), cream:mat(0xf5e3c3), cat:mat(0xe8954a)};
+const hit = [];
+function mesh(g, m, x=0, y=0, z=0, par=S, k){
+  const o = new T.Mesh(g, m); o.position.set(x,y,z); o.castShadow = o.receiveShadow = true; par.add(o);
+  if (k){ o.userData.k = k; hit.push(o); } return o;
+}
+const box = (w,h,d) => new T.BoxGeometry(w,h,d), cyl = (a,b,h,s=10) => new T.CylinderGeometry(a,b,h,s), ball = (r,d=1) => new T.IcosahedronGeometry(r,d);
+
+// 光
+S.add(new T.HemisphereLight(0xc9a4c9, 0x4d5a35, .75));
+const sun = new T.DirectionalLight(0xffb483, 1.35); sun.position.set(-9,8,7); sun.castShadow = true;
+sun.shadow.mapSize.set(2048,2048); Object.assign(sun.shadow.camera,{left:-13,right:13,top:13,bottom:-13,far:40}); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; S.add(sun);
+const fire = new T.PointLight(0xff8a3c, 1.3, 7); fire.position.set(1.35,.9,-.1); S.add(fire);
+const lamp = new T.PointLight(0xffb35c, 1.1, 5); lamp.position.set(1.15,1.7,3.1); S.add(lamp);
+
+// 地面、小路
+const gr = new T.CircleGeometry(60, 48); gr.rotateX(-Math.PI/2); mesh(gr, mat(0x68773f)).castShadow = false;
+for (let i=0;i<15;i++){ const u=i/14; const s = mesh(cyl(.3+rnd()*.12,.34,.07,7), M.stone, Math.sin(u*2.1)*2.3*u+(rnd()-.5)*.2, .03, 3+u*5.4); s.rotation.y = rnd()*3; }
+
+// 树：和城里朋友家一样的低多边形
+function inst(g, m, list){
+  const I = new T.InstancedMesh(g, m, list.length), o = new T.Object3D(), c = new T.Color();
+  list.forEach((a,i) => { o.position.set(a.x,a.y,a.z); o.scale.set(a.s,a.h||a.s,a.s); o.rotation.set(0,a.q||0,0); o.updateMatrix(); I.setMatrixAt(i,o.matrix); if (a.c) I.setColorAt(i,c.set(a.c)); });
+  I.castShadow = I.receiveShadow = true; S.add(I);
+}
+const trunks=[], cones=[], blobs=[], G=['#4f6b3a','#5d7a40','#3f5a3c','#6d8446'];
+for (let i=0;i<95;i++){
+  const a = .95 + rnd()*(Math.PI*2-1.9), r = 7.5 + Math.pow(rnd(),.8)*24, x = Math.sin(a)*r, z = Math.cos(a)*r, s = .9+rnd()*.9, c = G[i%4], q = rnd()*6;
+  trunks.push({x,y:s*.8,z,s,q});
+  if (rnd()<.6) for (let j=0;j<3;j++) cones.push({x,y:s*(1.9+j*1.05),z,s:s*(1.35-j*.33),q:q+j,c});
+  else for (let j=0;j<2;j++) blobs.push({x:x+(j?.4:0)*s,y:s*(2.2+j*1.1),z,s:s*(1.3-j*.35),q:q+j,c});
+}
+inst(cyl(.13,.24,1.8,6), M.dark, trunks); inst(new T.ConeGeometry(1,1.7,7), mat(0xffffff), cones); inst(ball(1,0), mat(0xffffff), blobs);
+const tuft=[]; for (let i=0;i<150;i++){ const a=rnd()*6.28, r=3.6+rnd()*9; tuft.push({x:Math.sin(a)*r,y:.09,z:Math.cos(a)*r,s:.06+rnd()*.07,h:.3+rnd()*.3,q:a,c:G[i%4]}); }
+inst(new T.ConeGeometry(1,1,4), mat(0xffffff), tuft);
+const moon = mesh(new T.CircleGeometry(1.7,40), new T.MeshBasicMaterial({color:0xffe9c4,fog:false}), 16, 13.5, -36); moon.castShadow = false;
+
+// 圆屋：墙分段，进屋后挡视线的那几段会变矮
+const RI = 2.2, H = 2.25, N = 36, segs = [], onWall = [];
+const wob = (a,y) => .05*Math.sin(3*a+1) + .035*Math.sin(7*a+y*2) + .03*Math.sin(5*y+a*4) - y*.05;
+for (let i=0;i<N;i++){
+  const a0=i/N*Math.PI*2, a1=(i+1)/N*Math.PI*2, v=[], id=[], ny=6, nr=[];
+  const P=(a,r,y)=>[Math.sin(a)*r,y,Math.cos(a)*r];
+  const quad=(A,B,D,E,nA,nB,nD,nE)=>{ const b=v.length/3; v.push(...A,...B,...D,...E); nr.push(...nA,...nB,...nD,...nE); id.push(b,b+1,b+2,b,b+2,b+3); };
+  const out=a=>[Math.sin(a),0,Math.cos(a)], inn=a=>[-Math.sin(a),0,-Math.cos(a)], up=[0,1,0];
+  for (let j=0;j<ny;j++){ const y0=j/ny*H,y1=(j+1)/ny*H, o=(a,y)=>P(a,RI+.36+wob(a,y),y), n=(a,y)=>P(a,RI+wob(a,y)*.6,y);
+    quad(o(a0,y0),o(a1,y0),o(a1,y1),o(a0,y1),out(a0),out(a1),out(a1),out(a0));
+    quad(n(a1,y0),n(a0,y0),n(a0,y1),n(a1,y1),inn(a1),inn(a0),inn(a0),inn(a1)); }
+  quad(P(a0,RI+.36+wob(a0,H),H),P(a1,RI+.36+wob(a1,H),H),P(a1,RI+wob(a1,H)*.6,H),P(a0,RI+wob(a0,H)*.6,H),up,up,up,up);
+  for (const [a,d] of [[a0,-1],[a1,1]]){ const c=[Math.cos(a)*d,0,-Math.sin(a)*d]; for (let j=0;j<ny;j++){ const y0=j/ny*H,y1=(j+1)/ny*H; // 断面
+    quad(P(a,RI+wob(a,y0)*.6,y0),P(a,RI+.36+wob(a,y0),y0),P(a,RI+.36+wob(a,y1),y1),P(a,RI+wob(a,y1)*.6,y1),c,c,c,c); } }
+  const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(v,3)); g.setAttribute('normal',new T.Float32BufferAttribute(nr,3)); g.setIndex(id);
+  const m=mesh(g,M.clay); m.material.side=T.DoubleSide; segs.push({m,a:(a0+a1)/2,s:1});
+}
+mesh(cyl(RI+.05,RI+.05,.08,36), M.wood, 0, .04, 0);
+for (let i=-4;i<=4;i++){ const w=2*Math.sqrt(4.6-(i*.48)**2); if(w>0) mesh(box(.02,.01,w), M.dark, i*.48, .085, 0).castShadow=false; }
+function wall(a,r){ const g=new T.Group(); g.position.set(Math.sin(a)*r,0,Math.cos(a)*r); g.rotation.y=a; S.add(g); onWall.push({g,a}); return g; }
+
+// 木门（拱形）
+{ const s=new T.Shape(); s.moveTo(-.48,0); s.lineTo(-.48,1); s.absarc(0,1,.48,Math.PI,0,true); s.lineTo(.48,0);
+  const g=wall(0,RI+.33), d=mesh(new T.ExtrudeGeometry(s,{depth:.14,bevelEnabled:false,curveSegments:12}),M.wood,0,.05,0,g,'in');
+  const arch=mesh(new T.TorusGeometry(.55,.09,6,14,Math.PI),M.stone,0,1.05,.08,g,'in');
+  for(const x of[-.55,.55]) mesh(box(.18,1.05,.2),M.stone,x,.52,.08,g,'in');
+  for(const x of[-.16,.16]) mesh(box(.02,1.3,.01),M.dark,x,.7,.145,g,'in');
+  mesh(ball(.06),M.glow,.32,.75,.18,g,'in'); mesh(box(1.2,.1,.5),M.stone,0,.05,.35,g);
+  const b=wall(0,RI-.1); const d2=mesh(new T.ExtrudeGeometry(s,{depth:.08,bevelEnabled:false}),M.wood,0,.05,0,b); }
+// 圆窗
+for (const a of [.92,-.92,2.0,-2.55,Math.PI-.02]) for (const [r,z] of [[RI+.36,.0],[RI-.09,.0]]){
+  const g=wall(a,r); mesh(cyl(.3,.3,.06,18),M.glow,0,1.35,z,g).rotation.x=Math.PI/2; mesh(new T.TorusGeometry(.32,.06,6,18),M.wood,0,1.35,z,g);
+  mesh(box(.6,.04,.08),M.wood,0,1.35,z,g); mesh(box(.04,.6,.08),M.wood,0,1.35,z,g); }
+// 门灯
+{ const g=wall(.42,RI+.42); mesh(box(.05,.05,.3),M.dark,0,1.75,.1,g); mesh(ball(.11),M.glow,0,1.55,.2,g); }
+
+// 屋顶与烟囱
+const roof=new T.Group(); S.add(roof);
+{ const pts=[[3.15,2.0],[3.2,2.15],[2.85,2.5],[2.2,2.98],[1.4,3.45],[.6,3.8],[.02,3.95]].map(p=>new T.Vector2(...p));
+  const g=new T.LatheGeometry(pts,26), p=g.attributes.position;
+  for(let i=0;i<p.count;i++){const a=Math.atan2(p.getX(i),p.getZ(i)); p.setY(i,p.getY(i)+.09*Math.sin(3*a+.5)*Math.min(1,Math.hypot(p.getX(i),p.getZ(i))/2));}
+  g.computeVertexNormals(); mesh(g,mat(0x6f8a3e,{side:T.DoubleSide}),0,0,0,roof,'in');
+  for(let i=0;i<34;i++){const a=rnd()*6.28,r=.7+rnd()*2.1,y=3.93-r*r*.12-r*.2; mesh(ball(.1+rnd()*.14,0),i%5?M.moss:mat([0xe9a0a8,0xf2c55c][i%2]),Math.sin(a)*r,y,Math.cos(a)*r,roof);}
+  let y=3.1; for(let i=0;i<5;i++){const c=mesh(cyl(.25,.29,.4,8),M.clay,1.25+i*.05,y,-.5+(i%2)*.03,roof); c.rotation.z=-.1-i*.03; y+=.36;} mesh(cyl(.36,.32,.12,8),M.stone,1.52,y-.08,-.5,roof); }
+const smoke=[...Array(7)].map((_,i)=>{const o=mesh(ball(.22),new T.MeshBasicMaterial({color:0xf3dccd,transparent:true,opacity:.4}),0,0,0); o.castShadow=o.receiveShadow=false; o.userData.u=i/7; return o;});
+
+// 屋里
+const put=(a,r,y=.08)=>{const g=new T.Group(); g.position.set(Math.sin(a)*r,y,Math.cos(a)*r); g.rotation.y=a+Math.PI; S.add(g); return g;};
+{ const g=put(spot.cat,1.42); // 床和猫
+  mesh(box(1.75,.32,.9),M.wood,0,.16,0,g,'cat'); mesh(box(1.65,.16,.82),M.cream,0,.38,0,g,'cat'); mesh(box(1.1,.18,.86),M.cloth,.27,.4,0,g,'cat'); mesh(box(.38,.14,.6),M.cream,-.6,.52,0,g,'cat');
+  const b=mesh(ball(.24),M.cat,.36,.62,.05,g,'cat'); b.scale.set(1.3,.75,1); mesh(ball(.16),M.cat,.02,.7,.14,g,'cat'); for(const z of[.05,.23]) mesh(new T.ConeGeometry(.055,.14,4),M.cream,.02,.87,z,g,'cat'); const q=mesh(new T.TorusGeometry(.24,.05,6,12,2.4),M.cat,.42,.55,.16,g,'cat'); q.rotation.x=Math.PI/2; }
+{ const g=put(spot.stove,1.62); // 土炉
+  const s=mesh(ball(.55,2),M.clay,0,.38,0,g,'stove'); s.scale.set(1,1.05,.85); mesh(cyl(.17,.2,1.5,8),M.clay,0,1.35,-.1,g,'stove');
+  mesh(cyl(.2,.2,.1,14),M.glow,0,.34,.43,g,'stove').rotation.x=Math.PI/2; mesh(new T.TorusGeometry(.22,.05,6,14),M.stone,0,.34,.45,g,'stove');
+  const p=mesh(cyl(.17,.12,.18,10),M.dark,.02,.98,.18,g,'stove'); for(let i=0;i<4;i++) mesh(cyl(.06,.06,.5,6),M.wood,.75,.07+(i>1?.12:0),.1+(i%2)*.14,g).rotation.z=Math.PI/2; }
+{ const g=put(spot.desk,1.6); // 书桌
+  mesh(box(1.05,.07,.55),M.wood,0,.7,0,g,'desk'); for(const x of[-.45,.45]) for(const z of[-.2,.2]) mesh(box(.06,.68,.06),M.dark,x,.34,z,g,'desk');
+  mesh(box(.32,.02,.24),M.cream,-.05,.75,.05,g,'desk').rotation.y=.2; mesh(cyl(.035,.035,.16,8),M.cream,.36,.82,-.08,g,'desk'); mesh(ball(.045),M.glow,.36,.94,-.08,g,'desk');
+  mesh(cyl(.2,.17,.42,9),M.dark,.05,.21,.6,g,'desk'); }
+const shelf=(a,k,fill)=>{const g=wall(a,RI-.12); g.rotation.y=a+Math.PI; for(const y of[.75,1.25,1.75]) mesh(box(.95,.06,.28),M.wood,0,y,.02,g,k); for(const x of[-.47,.47]) mesh(box(.06,1.5,.28),M.wood,x,1.1,.02,g,k); fill(g);};
+const BC=[0x8c3b34,0x41607a,0xd8a24a,0x55663a,0x6a4a72];
+shelf(spot.books,'books',g=>{for(const y of[.78,1.28]){let x=-.4; let i=0; while(x<.36){const h=.24+rnd()*.13,w=.05+rnd()*.04; mesh(box(w,h,.19),mat(BC[i++%5]),x+w/2,y+h/2,.04,g,'books'); x+=w+.008;}} mesh(box(.3,.08,.2),mat(BC[1]),-.1,1.82,.04,g,'books');});
+shelf(spot.jars,'jars',g=>{for(const y of[.78,1.28,1.78]) for(let i=0;i<4;i++){const h=.14+rnd()*.12,c=[0x7fb3a2,0xd98a4e,0xb77fb0,0xd8c46a][(i+(y*4|0))%4]; mesh(cyl(.075,.085,h,9),mat(c,{emissive:c,emissiveIntensity:.18}),-.33+i*.22,y+h/2,.05,g,'jars'); mesh(cyl(.045,.045,.05,7),M.wood,-.33+i*.22,y+h+.02,.05,g,'jars');}});
+{ const b=mesh(cyl(.06,.07,4.3,7),M.dark,0,2.12,-.75); b.rotation.z=Math.PI/2; // 梁和草药
+  for(let i=0;i<7;i++){const x=-1.35+i*.45; mesh(cyl(.01,.01,.2,4),M.cream,x,2,-.75,S,'herbs'); const c=mesh(new T.ConeGeometry(.12,.38,7),mat([0x8a9a55,0xb58ab8,0xc9a24e][i%3]),x,1.73,-.75,S,'herbs'); } }
+{ const r=mesh(cyl(.85,.85,.03,24),M.cloth,.1,.1,.35); r.castShadow=false; mesh(cyl(.62,.62,.035,24),mat(0xd8a24a),.1,.102,.35).castShadow=false; mesh(cyl(.36,.36,.04,24),M.cloth,.1,.104,.35).castShadow=false; }
+
+// 药草园
+for(let r=0;r<3;r++){ mesh(box(2,.12,.42),mat(0x5a3d2a),-4.1,.06,2.5+r*.75,S,'garden').rotation.y=.0;
+  for(let i=0;i<6;i++){ const c=[0x7d9a4c,0x9fb56a,0x5c8a5a][r]; mesh(ball(.13+rnd()*.07,0),mat(c),-4.95+i*.34,.24,2.5+r*.75,S,'garden'); if((i+r)%2) mesh(ball(.05,0),mat([0xe9a0a8,0xf2c55c,0xc9a4e0][r]),-4.95+i*.34,.42,2.5+r*.75,S,'garden'); } }
+// 水井
+{ const g=new T.Group(); g.position.set(4.3,0,.6); S.add(g); mesh(new T.CylinderGeometry(.6,.66,.6,12,1,true),mat(0x9a8d86,{side:T.DoubleSide}),0,.3,0,g); mesh(new T.TorusGeometry(.6,.09,6,12),M.stone,0,.6,0,g).rotation.x=Math.PI/2; mesh(cyl(.56,.56,.02,12),mat(0x34506a,{roughness:.2}),0,.4,0,g); for(const x of[-.58,.58]) mesh(box(.09,1.5,.09),M.wood,x,.95,0,g); mesh(cyl(.05,.05,1.2,6),M.dark,0,1.35,0,g).rotation.z=Math.PI/2; mesh(new T.ConeGeometry(1,.55,4),M.moss,0,1.95,0,g).rotation.y=Math.PI/4; }
+// 路牌
+{ const g=new T.Group(); g.position.set(2.75,0,4.1); g.rotation.y=-.35; S.add(g); mesh(cyl(.07,.09,1.7,7),M.dark,0,.85,0,g,'sign');
+  const c=document.createElement('canvas'); c.width=512;c.height=160; const x=c.getContext('2d'); x.fillStyle='#a87443';x.fillRect(0,0,512,160); x.fillStyle='#fff0d2';x.font='96px "ZCOOL XiaoWei","Songti SC",serif';x.textAlign='center';x.textBaseline='middle';x.fillText('进城 →',256,84);
+  const t=new T.CanvasTexture(c); t.colorSpace=T.SRGBColorSpace; mesh(box(1.35,.42,.07),[M.wood,M.wood,M.wood,M.wood,mat(0xffffff,{map:t}),M.wood],.15,1.4,.08,g,'sign').rotation.z=.05; }
+// 萤火虫
+const FN=60, fp=new Float32Array(FN*3), fb=[...Array(FN)].map(()=>[(rnd()-.5)*16,.4+rnd()*2.6,(rnd()-.4)*13,rnd()*6]);
+const fg=new T.BufferGeometry(); fg.setAttribute('position',new T.BufferAttribute(fp,3)); S.add(new T.Points(fg,new T.PointsMaterial({color:0xffe58a,size:.075,fog:false})));
+
+// 拖动、缩放、点击
+const cv=$('c'), ray=new T.Raycaster(), ps=new Map(); let moved=0, gap=0;
+const lim=()=>{ if(inside){cam.p=Math.min(1.15,Math.max(.3,cam.p));cam.r=Math.min(10,Math.max(4.5,cam.r));} else {cam.t=Math.min(.85,Math.max(-.85,cam.t));cam.p=Math.min(1.48,Math.max(.95,cam.p));cam.r=Math.min(16,Math.max(8,cam.r));} };
+const seen=o=>{for(;o;o=o.parent) if(!o.visible) return false; return true;};
+function pick(e){ const b=cv.getBoundingClientRect(); ray.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),C);
+  const h=ray.intersectObjects(hit.filter(o=>seen(o)&&(inside?!['in','garden','sign'].includes(o.userData.k):['in','garden','sign'].includes(o.userData.k))),false)[0]; return h&&h.object.userData.k; }
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);ps.set(e.pointerId,[e.clientX,e.clientY]); if(ps.size===1) moved=0; gap=0;};
+cv.onpointermove=e=>{ const q=ps.get(e.pointerId); if(!q){cv.style.cursor=pick(e)?'pointer':'grab';return;}
+  const dx=e.clientX-q[0],dy=e.clientY-q[1]; ps.set(e.pointerId,[e.clientX,e.clientY]); moved+=Math.abs(dx)+Math.abs(dy);
+  if(ps.size===1){cam.t-=dx*.006;cam.p-=dy*.005;} else {const [a,b]=[...ps.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]); if(gap)cam.r*=gap/d; gap=d;} lim(); };
+cv.onpointerup=e=>{ps.delete(e.pointerId);gap=0; if(moved<8){const k=pick(e); if(k)act(k);}}; cv.onpointercancel=e=>ps.delete(e.pointerId);
+cv.addEventListener('wheel',e=>{e.preventDefault();cam.r*=1+Math.sign(e.deltaY)*.06;lim();},{passive:false});
+function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();} addEventListener('resize',size);size();
+
+let last=performance.now();
+function frame(ms){
+  const dt=Math.min(.05,(ms-last)/1000), s=calm?0:ms/1000, e=calm?1:1-Math.exp(-dt*4); last=ms;
+  for(const k of['t','p','r']) now[k]+=(cam[k]-now[k])*e;
+  now.k+=((inside?1:0)-now.k)*e; now.y=1.7-now.k*1.0;
+  const r=now.r*Math.max(1,1.05/C.aspect);
+  C.position.set(Math.sin(now.t)*Math.sin(now.p)*r, now.y+Math.cos(now.p)*r, Math.cos(now.t)*Math.sin(now.p)*r); C.lookAt(0,now.y,0);
+  roof.position.y=now.k*5; roof.visible=now.k<.55; sun.castShadow=true;
+  const low=a=>{const d=Math.atan2(Math.sin(a-now.t),Math.cos(a-now.t)); return inside&&Math.abs(d)<1.2;};
+  for(const g of segs){g.s+=((low(g.a)?.16:1)-g.s)*e; g.m.scale.y=g.s;}
+  for(const o of onWall) o.g.visible=!low(o.a);
+  fire.intensity=1.3+(calm?0:.22*Math.sin(s*9)+.15*Math.sin(s*23));
+  smoke.forEach(o=>{const u=(o.userData.u+s*.07)%1; o.visible=roof.visible&&now.k<.1; o.position.set(1.55+u*u*1.5,4.95+u*3.2,-.5); o.scale.setScalar(.6+u*2.1); o.material.opacity=.42*(1-u);});
+  fb.forEach(([x,y,z,q],i)=>{fp[i*3]=x+Math.sin(s*.4+q)*.7;fp[i*3+1]=y+Math.sin(s*.7+q*2)*.3;fp[i*3+2]=z+Math.cos(s*.35+q)*.7;}); fg.attributes.position.needsUpdate=true;
+  R.render(S,C); requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+}
+}
+</script>
+</body>
+</html>
