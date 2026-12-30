@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><title>卫浴 · 3D 林间小院</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden}body{background:#253329;color:#ece9dc;font-family:system-ui,"PingFang SC",sans-serif}#scene{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}header{position:absolute;top:0;left:0;right:0;z-index:2;padding:20px 23px;display:flex;align-items:center;justify-content:space-between;gap:14px;pointer-events:none}header>*{pointer-events:auto}a{color:#e3e8d7;text-decoration:none;font-size:14px}h1{font:400 clamp(19px,3.2vw,30px) Georgia,"Songti SC",serif;margin:0}button{border:1px solid #c4d0a85a;background:#334234;color:#f3efdf;padding:10px 14px;border-radius:9px;font:inherit;cursor:pointer;touch-action:manipulation}button:hover,button.active{background:#778565;color:#fff}button:focus-visible,a:focus-visible{outline:2px solid #e8cd9a;outline-offset:3px}#tools{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);display:flex;gap:7px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:94%;background:#233127e6;padding:8px;border:1px solid #ffffff20;border-radius:13px}#hint{position:absolute;left:50%;bottom:108px;transform:translateX(-50%);width:max-content;max-width:90%;text-align:center;color:#d8ddcb;font-size:13px;pointer-events:none;text-shadow:0 2px 5px #000}#info{position:absolute;right:20px;top:86px;width:220px;max-width:45%;background:#202c23e8;border:1px solid #d6dbc329;padding:17px;border-radius:12px;display:none}#info h2{font-size:17px;margin:0 0 6px;font-weight:500}#info p{font-size:13px;color:#d7dacb;line-height:1.6;margin:0}#walkpad{display:none;position:absolute;left:18px;bottom:110px;grid-template-columns:repeat(3,45px);gap:5px}#walkpad button{padding:10px;font-size:19px}#err{display:none;position:absolute;inset:24%;background:#26352a;color:#fff;z-index:5;padding:25px;text-align:center;border-radius:12px}@media(max-width:600px){header{padding:12px}header a{font-size:12px}#tools{bottom:12px;gap:5px}#tools button{font-size:12px;padding:9px}#hint{bottom:95px;font-size:11px}#info{top:62px;right:10px;max-width:58%}#walkpad{bottom:100px;left:10px}}
+</style></head><body><canvas id="scene" aria-label="可旋转、可走动的三维卫浴"></canvas>
+<header><a href="index.html">← 回小院</a><h1>林间小院 · 卫浴</h1><a href="bathroom.html?v=udft">原版画面</a></header>
+<section id="info" aria-live="polite"><h2 id="infoTitle"></h2><p id="infoText"></p></section>
+<div id="hint">拖动旋转 · 滚轮或双指缩放 · 点击家具</div>
+<div id="walkpad"><span></span><button data-key="w" aria-label="向前">↑</button><span></span><button data-key="a" aria-label="向左">←</button><button data-key="s" aria-label="向后">↓</button><button data-key="d" aria-label="向右">→</button></div>
+<nav id="tools" aria-label="操作"><button id="orbit" class="active">俯瞰</button><button id="walk">走进房间</button><button id="toilet">尿粪分离蹲厕</button><button id="shower">淋浴</button><button id="tub">浴缸放水</button><button id="greywater">灰水回用</button><button id="night">夜晚</button><button id="reset">复位</button></nav>
+<div id="err">这个浏览器暂时无法启动 3D。<br><a href="bathroom.html?v=udft">返回写实工作室</a></div>
+<script>
+'use strict';
+const canvas=document.getElementById('scene'),gl=canvas.getContext('webgl',{antialias:true,alpha:false});
+if(!gl){document.getElementById('err').style.display='block';throw Error('WebGL unavailable')}
+const V=`attribute vec3 p;attribute vec3 n;uniform mat4 vp;uniform vec3 center;uniform vec3 scale;uniform float spin;uniform float tilt;varying vec3 normal;varying vec3 world;varying vec3 local;void main(){float c=cos(spin),s=sin(spin);vec3 v=p*scale;float ct=cos(tilt),st=sin(tilt);v=vec3(ct*v.x-st*v.y,st*v.x+ct*v.y,v.z);v=vec3(c*v.x+s*v.z,v.y,-s*v.x+c*v.z);vec3 q=n/scale;q=vec3(ct*q.x-st*q.y,st*q.x+ct*q.y,q.z);normal=normalize(vec3(c*q.x+s*q.z,q.y,-s*q.x+c*q.z));world=v+center;local=p;gl_Position=vp*vec4(world,1.0);}`;
+const F=`precision mediump float;uniform vec3 color;uniform float kind;uniform float light;uniform float glow;varying vec3 normal;varying vec3 world;varying vec3 local;void main(){vec3 N=normalize(normal);float d=max(0.,dot(N,normalize(vec3(0.3,0.85,0.56))));float shade=(0.47+0.53*d)*light;float grain=1.;if(kind>0.5&&kind<1.5){grain=0.94+0.065*sin(world.x*54.+sin(world.z*14.)*1.4)+0.035*sin(world.y*93.+world.z*18.);}else if(kind>1.5&&kind<2.5){grain=.96+.035*sin(world.x*86.+world.z*72.+sin(world.y*60.));}else if(kind>2.5){grain=.96+.04*sin(world.x*115.)*sin(world.z*115.);}vec3 c=color*shade*grain+glow*vec3(1.,.45,.13);gl_FragColor=vec4(c,1.);}`;
+function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
+const prog=gl.createProgram();gl.attachShader(prog,shader(gl.VERTEX_SHADER,V));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,F));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);
+const u={};for(let name of ['vp','center','scale','spin','tilt','color','kind','light','glow'])u[name]=gl.getUniformLocation(prog,name);
+const ap=gl.getAttribLocation(prog,'p'),an=gl.getAttribLocation(prog,'n');
+function mesh(data){let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);return {buffer:b,count:data.length/6}}
+let cv=[];const faces=[[[1,0,0],[[.5,-.5,-.5],[.5,.5,-.5],[.5,.5,.5],[.5,-.5,.5]]],[[-1,0,0],[[-.5,-.5,.5],[-.5,.5,.5],[-.5,.5,-.5],[-.5,-.5,-.5]]],[[0,1,0],[[-.5,.5,-.5],[-.5,.5,.5],[.5,.5,.5],[.5,.5,-.5]]],[[0,-1,0],[[-.5,-.5,.5],[-.5,-.5,-.5],[.5,-.5,-.5],[.5,-.5,.5]]],[[0,0,1],[[-.5,-.5,.5],[.5,-.5,.5],[.5,.5,.5],[-.5,.5,.5]]],[[0,0,-1],[[.5,-.5,-.5],[-.5,-.5,-.5],[-.5,.5,-.5],[.5,.5,-.5]]]];
+for(const [n,ps] of faces)for(const i of [0,1,2,0,2,3])cv.push(...ps[i],...n);const cube=mesh(cv);
+let cy=[];function cvtx(x,y,z,nx,ny,nz){cy.push(x,y,z,nx,ny,nz)}for(let i=0;i<32;i++){let a=i*Math.PI/16,b=(i+1)*Math.PI/16,A=[Math.cos(a),Math.sin(a)],B=[Math.cos(b),Math.sin(b)];for(let [v,y] of [[A,-.5],[B,-.5],[B,.5],[A,-.5],[B,.5],[A,.5]])cvtx(v[0]*.5,y,v[1]*.5,v[0],0,v[1]);for(let y of [-.5,.5]){cvtx(0,y,0,0,y*2,0);cvtx(A[0]*.5,y,A[1]*.5,0,y*2,0);cvtx(B[0]*.5,y,B[1]*.5,0,y*2,0)}}const cylinder=mesh(cy);let sph=[];function onS(t,p){return [Math.sin(t)*Math.cos(p),Math.cos(t),Math.sin(t)*Math.sin(p)]}for(let i=0;i<16;i++)for(let j=0;j<24;j++){let a=i*Math.PI/16,b=(i+1)*Math.PI/16,c=j*Math.PI/12,d=(j+1)*Math.PI/12;let pts=[onS(a,c),onS(b,c),onS(b,d),onS(a,d)];for(let k of [0,1,2,0,2,3])sph.push(...pts[k].map(v=>v*.5),...pts[k])}const sphere=mesh(sph);const ball=(...a)=>shape(sphere,...a);
+function color(s){return [parseInt(s.slice(0,2),16)/255,parseInt(s.slice(2,4),16)/255,parseInt(s.slice(4,6),16)/255]}
+const objects=[];function shape(m,x,y,z,w,h,d,c,k=0,id='',spin=0){const o={mesh:m,center:[x,y,z],base:[x,y,z],scale:[w,h,d],color:color(c),kind:k,id,spin,glow:0,visible:true};objects.push(o);return o}
+const box=(...a)=>shape(cube,...a), cyl=(...a)=>shape(cylinder,...a);
+const wood='96683e',darkwood='64472c',earth='c39a70',trim='795637',tile='ac9c87',porcelain='e6e5d8',metal='a9b4b1';
+box(0,-.18,0,3.57,.30,3.13,'69634b',2);
+for(let i=0;i<9;i++)for(let j=0;j<8;j++)box(-1.52+i*.38,-.015,-1.33+j*.38,.371,.09,.37,['b69d80','a68f77','bcaa92','a68c75'][(i*3+j)%4],2);
+box(-1.76,1.35,0,.17,2.7,3.13,earth,2);box(0,.75,-1.56,3.57,1.50,.17,earth,2);box(0,2.54,-1.56,3.57,.32,.17,earth,2);box(-.94,2.0,-1.56,1.64,1.0,.17,earth,2);box(1.42,2.0,-1.56,.75,1.0,.17,earth,2);
+for(let x of [-.12,.35,.82])box(x,2,-1.51,.055,.98,.11,trim,1);
+for(let y of [1.51,2,2.48])box(.35,y,-1.51,1,.06,.11,trim,1);
+box(.35,2,-1.59,.92,.92,.022,'aebcb0',0);box(-1.76,2.72,0,.25,.15,3.18,trim,1);box(0,2.72,-1.56,3.60,.15,.24,trim,1);
+for(let i=0;i<6;i++)for(let j=0;j<5;j++)box(-1.67,.21+i*.39,-1.37+j*.36,.035,.38,.35,'acaa96',2);
+for(let i=0;i<6;i++)for(let j=0;j<4;j++)box(-1.52+j*.37,.21+i*.39,-1.45,.36,.38,.035,'acaa96',2);
+// Compact soaking tub doubles as the shower floor.
+box(-.98,.12,-.82,1.38,.23,1.20,'dadbd1',0,'tub');
+box(-.98,.27,-.82,1.23,.08,1.05,'e2e4da',0,'tub');
+for(let x of [-1.62,-.34])box(x,.42,-.82,.13,.58,1.20,'e5e5da',0,'tub');
+for(let z of [-1.35,-.29])box(-.98,.42,z,1.27,.58,.13,'e5e5da',0,'tub');
+box(-1.04,.322,-.83,.12,.018,.12,'697872',0,'greywater');
+const tubWater=box(-.98,.405,-.82,1.12,.018,.93,'91b3b1',0,'tub');tubWater.visible=false;
+box(-1.50,.77,-.85,.32,.06,.075,'a9b4b1',0,'tub');
+cyl(-1.64,.78,-.85,.055,.14,.055,'a9b4b1',0,'tub');
+cyl(-1.57,1.28,-.85,.045,1.45,.045,metal,0,'shower');box(-1.34,2.02,-.85,.49,.045,.045,metal,0,'shower');
+cyl(-1.10,2.015,-.85,.22,.06,.22,metal,0,'shower');
+cyl(-1.56,.89,-.85,.10,.075,.10,'7d8884',0,'shower');
+const drops=[];for(let i=0;i<7;i++){let o=cyl(-1.1+Math.cos(i*2.4)*.084,1.50,-.85+Math.sin(i*2.4)*.084,.017,.95,.017,'80babc');o.visible=false;drops.push(o)}
+// shower curtain partially gathered against rear, room stays compact.
+box(-.29,2.25,-.84,.035,.035,1.24,metal,0);
+for(let j=0;j<6;j++)box(-.29,1.21,-1.4+j*.055,.045+((j%2)*.015),1.99,.058,'d7d6c8',3);
+// A urine-diverting flush squat pan has a distinct front urine compartment and rear flush bowl.
+box(.97,.063,-.80,.68,.11,.88,porcelain,0,'toilet');
+box(.97,.122,-.94,.40,.025,.35,'65756c',0,'toilet');
+box(.97,.134,-.94,.32,.019,.27,'a2b5af',0,'toilet');
+box(.97,.146,-.94,.27,.013,.22,'707e78',0,'toilet');
+box(.97,.122,-.60,.40,.025,.20,'95a9a1',0,'toilet');
+cyl(.97,.139,-.60,.12,.012,.12,'65756c',0,'toilet');
+cyl(.97,.146,-.60,.055,.009,.055,'353d39',0,'toilet');
+box(.97,.147,-.735,.40,.035,.045,porcelain,0,'toilet');
+for(let i=0;i<8;i++)for(let x of [.72,1.22])box(x,.13,-1.13+i*.09,.13,.014,.027,'bfc4b4',0,'toilet');
+box(.97,.87,-1.39,.52,.41,.21,porcelain,0,'toilet');
+box(.97,1.10,-1.39,.53,.055,.22,porcelain,0,'toilet');
+for(let x of [.92,1.03])cyl(x,1.137,-1.39,.065,.015,.065,'7b8a84',0,'toilet');
+cyl(.97,.43,-1.37,.065,.46,.065,porcelain,0,'toilet');
+// Small handbasin and a mirror near the right side.
+box(1.43,.53,.55,.49,.69,.50,wood,1,'basin');
+box(1.43,.878,.55,.62,.11,.61,porcelain,0,'basin');box(1.43,.945,.55,.45,.035,.43,'b5c1ba',0,'basin');
+cyl(1.63,1.06,.55,.052,.23,.052,metal,0,'basin');box(1.52,1.17,.55,.23,.048,.048,metal,0,'basin');
+box(1.705,1.64,.55,.055,.64,.49,trim,1,'basin');box(1.668,1.64,.55,.018,.55,.40,'9aafa9',0,'basin');
+box(-1.70,1.24,.80,.06,.06,.32,metal,0);box(-1.65,.93,.80,.07,.52,.27,'c9c2a4',3);
+// vector camera mathematics
+const sub=(a,b)=>a.map((x,i)=>x-b[i]), dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>{let l=Math.hypot(...a)||1;return a.map(x=>x/l)}, add=(a,b)=>a.map((x,i)=>x+b[i]),mul=(a,s)=>a.map(x=>x*s);
+function view(eye,look){const z=norm(sub(eye,look)),x=norm(cross([0,1,0],z)),y=cross(z,x);return [x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,eye),-dot(y,eye),-dot(z,eye),1]}
+function perspective(fov,aspect){let f=1/Math.tan(fov/2),n=.08,far=60;return [f/aspect,0,0,0,0,f,0,0,0,0,(far+n)/(n-far),-1,0,0,2*far*n/(n-far),0]}
+function mm(a,b){let c=Array(16).fill(0);for(let j=0;j<4;j++)for(let i=0;i<4;i++)for(let k=0;k<4;k++)c[j*4+i]+=a[k*4+i]*b[j*4+k];return c}
+function project(m,v){let q=[...v,1],r=[0,0,0,0];for(let i=0;i<4;i++)for(let j=0;j<4;j++)r[i]+=m[j*4+i]*q[j];return r}
+let az=.58,el=.65,dist=6.6,mode='orbit',eye=[.2,1.56,1.15],yaw=0,pitch=-.1,night=false,showerOn=false,tubFilled=false,cam,look,vp,aspect=1;const target=[0,1.0,0],keys=new Set;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const info=(title,body)=>{document.getElementById('infoTitle').textContent=title;document.getElementById('infoText').textContent=body;document.getElementById('info').style.display='block'};
+function seeToilet(){info('双档尿粪分离蹲厕','前端小分流口单独收集尿液，后端大便槽用水冲入污水处理系统。真实设施需要合规的独立管线和安全处理。')}
+function toggleShower(){showerOn=!showerOn;for(let o of drops)o.visible=showerOn;document.getElementById('shower').classList.toggle('active',showerOn);info('淋浴',showerOn?'淋浴打开了。':'淋浴关掉了。')}
+function toggleTub(){tubFilled=!tubFilled;tubWater.visible=tubFilled;document.getElementById('tub').classList.toggle('active',tubFilled);document.getElementById('tub').textContent=tubFilled?'浴缸排水':'浴缸放水';info('小浴缸',tubFilled?'浴缸里有了水。':'浴缸排水了，灰水回用是下一步庭院规划。')}function seeGreywater(){info('灰水回用 · 规划','淋浴及浴缸的废水与厕所污水分开，未来接室外灰水处理装置。处理后按当地卫生规定用于合适的树木与绿地灌溉，不把未经处理的洗浴水直接浇到可食作物上。选择洗浴用品也需要考虑成分与灌溉适用性。')}
+function modeSet(m){mode=m;document.getElementById('orbit').classList.toggle('active',m==='orbit');document.getElementById('walk').classList.toggle('active',m==='walk');document.getElementById('walkpad').style.display=m==='walk'?'grid':'none';document.getElementById('hint').textContent=m==='orbit'?'拖动旋转 · 滚轮或双指缩放 · 点击家具':'拖动看四周 · WASD / 方向键行走 · 点击家具';document.getElementById('info').style.display='none';keys.clear()}
+document.getElementById('orbit').onclick=()=>modeSet('orbit');document.getElementById('walk').onclick=()=>{eye=[.15,1.56,1.23];yaw=0;pitch=-.10;modeSet('walk')};document.getElementById('toilet').onclick=seeToilet;document.getElementById('shower').onclick=toggleShower;document.getElementById('tub').onclick=toggleTub;document.getElementById('greywater').onclick=seeGreywater;document.getElementById('night').onclick=()=>{night=!night;document.getElementById('night').classList.toggle('active',night);document.getElementById('night').textContent=night?'白天':'夜晚'};
+document.getElementById('reset').onclick=()=>{az=.58;el=.65;dist=6.6;modeSet('orbit');showerOn=false;tubFilled=false;tubWater.visible=false;document.getElementById('tub').textContent='浴缸放水';for(let o of drops)o.visible=false;night=false;for(let id of ['night','shower','tub'])document.getElementById(id).classList.remove('active');document.getElementById('night').textContent='夜晚'};
+window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)&&mode==='walk'){e.preventDefault();keys.add(k)}});window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>keys.clear());for(let b of document.querySelectorAll('[data-key]')){b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys.add(b.dataset.key)};for(let evt of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(evt,()=>keys.delete(b.dataset.key))}
+let pointers=new Map,dragged=false,lastGap=0;
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);if(pointers.size===1)dragged=false;else if(pointers.size===2){const [a,b]=[...pointers.values()];lastGap=Math.hypot(a[0]-b[0],a[1]-b[1]);dragged=true}};
+canvas.onpointermove=e=>{if(!pointers.has(e.pointerId))return;let old=pointers.get(e.pointerId),dx=e.clientX-old[0],dy=e.clientY-old[1];pointers.set(e.pointerId,[e.clientX,e.clientY]);if(Math.abs(dx)+Math.abs(dy)>1)dragged=true;if(pointers.size===2){let [a,b]=[...pointers.values()],gap=Math.hypot(a[0]-b[0],a[1]-b[1]);if(mode==='orbit'&&lastGap>0)dist=clamp(dist*lastGap/gap,4.8,14);lastGap=gap;return}if(mode==='orbit'){az-=dx*.008;el=clamp(el+dy*.007,.16,1.4)}else{yaw-=dx*.006;pitch=clamp(pitch-dy*.006,-1.13,1.13)}};
+canvas.onpointerup=e=>{if(!dragged&&pointers.size===1)pick(e.clientX,e.clientY);pointers.delete(e.pointerId)};canvas.onpointercancel=e=>pointers.delete(e.pointerId);canvas.addEventListener('wheel',e=>{e.preventDefault();if(mode==='orbit')dist=clamp(dist*Math.exp(e.deltaY*.001),4.8,14)},{passive:false});
+// Ray-box hit test using the camera basis. Ignore invisible parts and choose closest target.
+function pick(px,py){if(!vp)return;let r=canvas.getBoundingClientRect(),sx=(px-r.left)/r.width*2-1,sy=1-(py-r.top)/r.height*2;let forward=norm(sub(look,cam)),right=norm(cross(forward,[0,1,0])),up=cross(right,forward),t=Math.tan(.75/2),dir=norm(add(forward,add(mul(right,sx*t*aspect),mul(up,sy*t))));let best=null,near=Infinity;
+for(let o of objects){if(!o.visible||!o.id)continue;let lo=0,hi=100;for(let i=0;i<3;i++){let min=o.center[i]-o.scale[i]/2,max=o.center[i]+o.scale[i]/2;if(Math.abs(dir[i])<1e-6){if(cam[i]<min||cam[i]>max){lo=101;break}}else{let a=(min-cam[i])/dir[i],b=(max-cam[i])/dir[i];lo=Math.max(lo,Math.min(a,b));hi=Math.min(hi,Math.max(a,b));if(lo>hi)break}}if(lo<=hi&&lo<near){near=lo;best=o.id}}
+if(best==='toilet')seeToilet();else if(best==='shower')toggleShower();else if(best==='tub')toggleTub();else if(best==='greywater')seeGreywater();else if(best==='basin')info('洗手池','日常洗手、洗脸。');else document.getElementById('info').style.display='none'}
+gl.enable(gl.DEPTH_TEST);let prev=performance.now();
+function render(now){let dt=Math.min((now-prev)/1000,.05);prev=now;
+let dpr=Math.min(window.devicePixelRatio||1,2),w=Math.round(canvas.clientWidth*dpr),h=Math.round(canvas.clientHeight*dpr);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}gl.viewport(0,0,w,h);aspect=w/Math.max(h,1);
+if(mode==='orbit'){cam=add(target,[dist*Math.cos(el)*Math.sin(az),dist*Math.sin(el),dist*Math.cos(el)*Math.cos(az)]);look=target}else{let f=Number(keys.has('w')||keys.has('arrowup'))-Number(keys.has('s')||keys.has('arrowdown')),s=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));let dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*dt*1.6,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*dt*1.6;let nx=clamp(eye[0]+dx,-1.49,1.49),nz=clamp(eye[2]+dz,-1.27,1.35);function free(x,z){return !(x<-0.29&&z> -1.42&&z<-.2)&&!(x>.65&&x<1.35&&z<-0.45)&&!(x>1.1&&z>.16&&z<.93)}if(free(nx,eye[2]))eye[0]=nx;if(free(eye[0],nz))eye[2]=nz;cam=eye;look=add(eye,[-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch)])}
+vp=mm(perspective(.75,aspect),view(cam,look));gl.uniformMatrix4fv(u.vp,false,new Float32Array(vp));gl.clearColor(...(night?[.07,.105,.115,1]:[.145,.205,.16,1]));gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+for(let o of drops)o.visible=showerOn;
+let lastMesh=null;for(let o of objects){if(!o.visible)continue;if(o.mesh!==lastMesh){lastMesh=o.mesh;gl.bindBuffer(gl.ARRAY_BUFFER,o.mesh.buffer);gl.enableVertexAttribArray(ap);gl.enableVertexAttribArray(an);gl.vertexAttribPointer(ap,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(an,3,gl.FLOAT,false,24,12)}gl.uniform3fv(u.center,o.center);gl.uniform3fv(u.scale,o.scale);gl.uniform1f(u.spin,o.spin);gl.uniform1f(u.tilt,o.tilt||0);gl.uniform3fv(u.color,o.color);gl.uniform1f(u.kind,o.kind);let light=night?.48:1.0;gl.uniform1f(u.light,light);gl.uniform1f(u.glow,o.glow||0);gl.drawArrays(gl.TRIANGLES,0,o.mesh.count)}requestAnimationFrame(render)}
+requestAnimationFrame(render);
+</script></body></html>
