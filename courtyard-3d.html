@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>林间小院 · 3D探索</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden}body{font:15px/1.5 system-ui,"PingFang SC",sans-serif;background:#b0c1aa;color:#f6f2e4}button,a,select{font:inherit}button,a,select{color:inherit}button,select{cursor:pointer}button{border:1px solid #f7efe23d;background:#304234ec;border-radius:9px;padding:9px 13px}button:hover,button.active{background:#e8d7aa;color:#2d3a2c;border-color:#e8d7aa}a{text-decoration:none}a:hover{text-decoration:underline}#scene{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}header{position:absolute;top:12px;left:12px;right:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#2b3c31ef;border:1px solid #fff3;padding:12px 16px;border-radius:12px;box-shadow:0 8px 20px #1a2c2336}header h1{font-size:18px;font-weight:500;margin:0}header a{font-size:13px;color:#eee3c6}#markers{position:absolute;inset:0;pointer-events:none}.marker{pointer-events:auto;position:absolute;transform:translate(-50%,-50%);white-space:nowrap;box-shadow:0 3px 8px #2225;border-radius:50px;font-size:13px;padding:5px 9px;line-height:1.3;background:#293f31ed;touch-action:manipulation}.marker.garden{background:#faf0d9ed;color:#314334;border:1px solid #fff8}.marker:focus,.marker:hover{background:#e9d6a5;color:#273529}.marker[hidden],[hidden]{display:none!important}#tools{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);width:min(96%,740px);display:flex;justify-content:center;gap:7px;flex-wrap:wrap}#tools button,#tools select{font-size:13px;white-space:nowrap}select{border:1px solid #f7efe23d;background:#304234ee;padding:9px 8px;border-radius:9px}#hint{position:absolute;bottom:74px;left:50%;transform:translateX(-50%);background:#263a2bdc;color:#fff1d5;padding:7px 12px;border-radius:50px;font-size:12px;white-space:nowrap}#info{position:absolute;right:16px;top:82px;max-width:310px;width:calc(100% - 32px);background:#fbf4de;color:#354132;border-radius:12px;padding:18px;box-shadow:0 8px 30px #16251a55}#info h2{font-weight:500;font-size:21px;margin:0 0 8px}#info p{margin:0 0 14px}#close{float:right;padding:4px 10px;background:#e0dbc8;color:#354132;border:none}#roomLinks{display:flex;gap:9px;flex-wrap:wrap}#roomLinks a{background:#344d38;color:white;border-radius:7px;padding:8px 12px;font-size:13px}#roomLinks a+a{background:#dedac6;color:#344333}#pad{position:absolute;bottom:101px;left:18px;display:grid;grid-template-columns:repeat(3,43px);gap:5px}#pad button{padding:10px;touch-action:none}#err{display:none;position:absolute;top:45%;left:50%;transform:translate(-50%,-50%);background:#293d30;padding:22px;border-radius:12px;text-align:center;z-index:10}#err a{text-decoration:underline}@media(max-width:600px){header{padding:10px 9px;left:6px;right:6px;top:6px}header h1{font-size:15px}header a{font-size:12px}#tools{bottom:9px;gap:5px}#tools button,#tools select{padding:7px 9px;font-size:12px}#hint{bottom:98px;font-size:11px}#pad{bottom:132px;left:10px}#info{top:63px;right:8px;max-width:260px;padding:13px}.marker{font-size:11px;padding:4px 5px}}
-#areas{position:absolute;bottom:66px;left:50%;transform:translateX(-50%);display:flex;max-width:95%;gap:4px;align-items:center;justify-content:center;background:#263a2bea;border:1px solid #f3e9d63d;padding:5px;border-radius:15px;white-space:nowrap}#areas button{background:transparent;border:0;font-size:13px;padding:7px 11px;border-radius:10px}#areas button:hover,#areas button.active{background:#e8d7aa;color:#2d3a2c}#hint{bottom:124px}#pad{bottom:150px}#bookActions img{width:90px;display:block;border-radius:4px;box-shadow:0 3px 9px #35352044;margin:0 0 12px}#bookActions a,#objectActions button,#goHere{display:inline-block;background:#344d38;color:white;border-radius:7px;padding:8px 10px;font-size:13px;margin:0 4px 4px 0}#objectActions button{border:0}#roomLinks a{background:#dedac6;color:#344333}#location{position:absolute;left:20px;top:80px;padding:6px 11px;border-radius:9px;background:#263a2bdc;font-size:12px} @media(max-width:600px){#areas{bottom:94px;gap:1px}#areas button{padding:7px 7px;font-size:11px}#hint{bottom:148px}#pad{bottom:184px}#location{top:60px;left:8px}#info{max-height:52vh;overflow:auto}}</style></head><body><canvas id="scene" aria-label="可旋转、可走动的三维乡村小院"></canvas><div id="markers"></div><div id="location">全景</div><header><a href="index.html">← 写实小院</a><h1>林间小院 · 连通探索</h1><a href="https://gxgu2003-hash.github.io/chuanmen/index.html">人类社区 ↗</a></header>
+#areas{position:absolute;bottom:66px;left:50%;transform:translateX(-50%);display:flex;max-width:95%;gap:4px;align-items:center;justify-content:center;background:#263a2bea;border:1px solid #f3e9d63d;padding:5px;border-radius:15px;white-space:nowrap}#areas button{background:transparent;border:0;font-size:13px;padding:7px 11px;border-radius:10px}#areas button:hover,#areas button.active{background:#e8d7aa;color:#2d3a2c}#hint{bottom:124px}#pad{bottom:150px}#bookActions img{width:90px;display:block;border-radius:4px;box-shadow:0 3px 9px #35352044;margin:0 0 12px}#bookActions a,#objectActions button,#goHere{display:inline-block;background:#344d38;color:white;border-radius:7px;padding:8px 10px;font-size:13px;margin:0 4px 4px 0}#objectActions button{border:0}#roomLinks a{background:#dedac6;color:#344333}#location{position:absolute;left:20px;top:80px;padding:6px 11px;border-radius:9px;background:#263a2bdc;font-size:12px} @media(max-width:600px){#areas{bottom:94px;gap:1px}#areas button{padding:7px 7px;font-size:11px}#hint{bottom:148px}#pad{bottom:184px}#location{top:60px;left:8px}#info{max-height:52vh;overflow:auto}}</style></head><body><canvas id="scene" aria-label="可旋转、可走动的三维乡村小院"></canvas><div id="markers"></div><div id="location">全景</div><header><a href="index.html">← 写实小院</a><h1>林间小院 · 室内连通</h1><a href="https://gxgu2003-hash.github.io/chuanmen/index.html">人类社区 ↗</a></header>
 <section id="info" hidden aria-live="polite"><button id="close" aria-label="关闭">×</button><h2 id="detailTitle"></h2><p id="detailText"></p><div id="roomLinks"><button id="goHere">走到这里</button><a id="enterPhoto">写实房间</a></div><div id="objectActions" hidden></div><div id="bookActions" hidden><img src="grassroots-immortals.webp" alt="Grassroots Immortals 封面"><a href="witch-forest.html?from=3d">进入女巫森林 →</a><a href="https://www.amazon.com/dp/B0H13Z3MKR" target="_blank" rel="noopener">Amazon ↗</a></div></section>
 <div id="hint">拖动旋转 · 滚轮 / 双指缩放 · 点击地点</div><div id="pad" hidden><span></span><button data-key="w" aria-label="向前">↑</button><span></span><button data-key="a" aria-label="左移">←</button><button data-key="s" aria-label="后退">↓</button><button data-key="d" aria-label="右移">→</button></div>
 <nav id="areas" aria-label="空间快捷导航"><button data-area="yard">小院</button><button data-area="bedroom">卧室</button><button data-area="healing">疗愈</button><button data-area="kitchen">厨房</button><button data-area="bathroom">卫浴</button><button data-area="tea">茶廊</button></nav><nav id="tools"><button id="orbit" class="active">俯瞰</button><button id="walk">自由行走</button><button id="roof">隐藏屋顶</button><button id="night">夜晚</button><button id="reset">重置</button><select id="locations" aria-label="选择探索地点"><option value="">探索地点</option><optgroup label="房间"><option value="bedroom">卧室</option><option value="healing">疗愈室</option><option value="kitchen">厨房</option><option value="bathroom">卫浴</option></optgroup><optgroup label="庭院"><option value="tea">茶廊</option><option value="vegetables">菜地</option><option value="orchard">果树</option><option value="compost">堆肥区</option><option value="herbs">草药与香料</option><option value="water">灰水处理</option></optgroup></select></nav>
@@ -54,7 +54,21 @@ function room(cx,cz,w,d,rot,id,furnish){
  function wall(x,y,z,a,b,f,front=false){let o=part(x,y,z,a,b,f,E,2);if(front)cutWalls.push(o);if(y-b/2<1.35)solid(x,z,a,f);return o}
  part(0,.07,0,w,.13,d,'89664a',1);
  for(let k=0;k<12;k++)part(-w/2+(k+.5)*w/12,.137,0,w/12-.012,.015,d,['a47d56','977451','ab855e'][k%3],1);
- wall(0,1.28,-d/2,w,2.55,.15);for(let x of [-w/2,w/2])wall(x,1.28,0,.15,2.55,d);
+ wall(0,1.28,-d/2,w,2.55,.15);
+ for(let side of [-1,1]){
+  let x=side*w/2,hasOpening=(id==='bedroom'&&side===1)||(id==='healing');
+  if(!hasOpening){wall(x,1.28,0,.15,2.55,d);continue}
+  // Side-facing earthen arch. The opening continues into an indoor connector.
+  let mid=.94,r=.62,L=mid-r,U=mid+r;
+  wall(x,1.28,(-d/2+L)/2,.15,2.55,L+d/2);
+  wall(x,1.28,(U+d/2)/2,.15,2.55,d/2-U);
+  for(let i=0;i<18;i++){let z=L+(i+.5)*2*r/18,base=1.55+Math.sqrt(Math.max(0,r*r-(z-mid)**2));part(x,base+(2.55-base)/2,z,.15,2.55-base,2*r/18+.008,E,2)}
+  for(let i=0;i<=20;i++){let t=Math.PI*i/20,z=mid+Math.cos(t)*r,y=1.55+Math.sin(t)*r;part(x,y,z,.20,.09,.10,'ad815a',2)}
+  for(let zz of [L,U])part(x,.78,zz,.20,1.55,.09,'ad815a',2);
+  // Folded linen curtain, kept clear of opening to allow physical walking.
+  for(let i=0;i<5;i++)part(x-.11*side,.83,L+.04+i*.025,.085,1.61,.04,i%2?'c7b99f':'ded1b9',3);
+ }
+
  // Real openings, collision rectangles are walls only, not entire rooms.
  wall((-w/2+left)/2,1.25,d/2,left+w/2,2.5,.16,true);
  wall((right+w/2)/2,1.25,d/2,w/2-right,2.5,.16,true);
@@ -112,7 +126,27 @@ function roof(cx,cz,length,halfBack,halfFront,rot=0,ridge=3.48){let c=Math.cos(r
  for(let sign of [-1,1]){let run=sign<0?halfBack:halfFront,drop=sign<0?.90:1.05,angle=Math.atan2(drop,run),span=Math.hypot(run,drop);let o=roofbox(cx+s*sign*run/2,ridge-drop/2,cz+c*sign*run/2,span,.16,length,R,2,'',rot+Math.PI/2);o.tilt=sign*angle;
  for(let i=0;i<Math.floor(length/.33);i++){let x=-length/2+.17+i*.33;let tile=roofbox(cx+c*x+s*sign*run/2,ridge-drop/2+.10,cz-s*x+c*sign*run/2,span,.065,.055,i%3?'777b70':'515b54',0,'',rot+Math.PI/2);tile.tilt=sign*angle}
  }roofbox(cx,ridge+.05,cz,length,.15,.18,'505950',0,'',rot)}
-box(-1.475,1.28,-4.0,.65,2.55,3.5,E,2);obstacle(-1.475,-4,.65,3.5);
+// Bedroom–healing connector: shared floor and two openings through the partition.
+box(-1.475,.074,-3.06,.65,.14,1.32,'a3815b',1);
+for(let [z,d] of [[-4.705,2.09],[-2.345,.19]]){box(-1.475,1.28,z,.65,2.55,d,E,2);obstacle(-1.475,z,.65,d)}
+// L-shaped indoor passage between the rear wing and the kitchen/bath wing.
+// It attaches to the healing room's side arch, and both existing courtyard-side doors.
+const corridor={x:2.99,minX:2.36,maxX:3.52,minZ:-3.80,maxZ:2.15};
+box(2.99,.074,-.825,1.16,.14,5.95,'a07d58',1);
+for(let z=-3.65;z<2.13;z+=.22)box(2.99,.15,z,1.12,.018,.205,'aa8b66',1);
+function passageWall(x,z,w,d){let o=box(x,1.27,z,w,2.54,d,E,2);cutWalls.push(o);obstacle(x,z,w,d)}
+// End wall at north; south end opens onto the garden.
+passageWall(2.99,-3.80,1.16,.14);
+// The healing-room wall forms the west wall north of z=-2.25.
+// Between the courtyard and the passage, add one open doorway for direct access.
+passageWall(2.40,-1.83,.14,.84);
+passageWall(2.40,.94,.14,2.32);
+let jo=box(2.40,2.30,-.73,.14,.46,1.36,E,2);cutWalls.push(jo);
+// Cover the short connector without blocking the doorway.
+roofbox(2.99,2.73,-.825,1.28,.15,6.1,'73776c',2);
+for(let z=-3.7;z<2.25;z+=.3)roofbox(2.99,2.83,z,1.28,.055,.055,'85887a',0);
+plank(2.40,2.55,-.825,.17,.16,5.95,D);
+
 roof(-1.42,-4,8.55,1.9,3.0,0);roof(5.15,-1.56,8.45,1.90,1.90,-Math.PI/2);
 box(-1.42,.12,-1.77,8.4,.24,1.4,'898678',2);box(-1.42,.045,-.97,8.4,.09,.22,'aaa08e',2);
 for(let x of [-5.43,-2.75,.02,2.74]){plank(x,1.27,-1.12,.15,2.4,.15,D);obstacle(x,-1.12,.15,.15)}
@@ -128,19 +162,19 @@ for(let [x,z,sc] of [[-6.1,-2.5,1.1],[-6.05,2.4,.86],[-5.85,4.7,.77]])tree(x,z,s
 for(let x of [-6,-4.86]){box(x,.34,-4.4,1,.68,1.0,'69523a',2,'compost');for(let y of [.16,.36,.56])box(x,y,-3.88,.99,.14,.07,W,1,'compost');box(x,.71,-4.4,1.08,.07,1.07,W,1,'compost')}
 for(let i=0;i<22;i++){let x=2.2+rnd()*.95,z=2.4+rnd()*1.3;ball(x,.24+rnd()*.12,z,.30,.37,.30,['657e4e','829657','aa9d71'][i%3],0,'herbs');if(i%4===0)ball(x,.49,z,.11,.21,.11,'8d81a5',0,'herbs')}
 box(2.65,.06,3.05,1.4,.12,1.9,'77654a',2,'herbs');obstacle(2.65,3.05,1.4,1.9);
-box(2.92,.13,-4.92,.73,.26,1.10,'919481',2,'water');obstacle(2.92,-4.92,.73,1.10);for(let i=0;i<12;i++){let x=2.61+rnd()*.59,z=-5.40+rnd()*.92;cyl(x,.52,z,.04,.85,.04,'778951',0,'water');ball(x,.91,z,.07,.20,.07,'a5a474',0,'water')}
+box(5.4,.13,3.55,.95,.26,1.10,'919481',2,'water');obstacle(5.4,3.55,.95,1.10);for(let i=0;i<12;i++){let x=5.05+rnd()*.69,z=3.08+rnd()*.92;cyl(x,.52,z,.04,.85,.04,'778951',0,'water');ball(x,.91,z,.07,.20,.07,'a5a474',0,'water')}
 for(let i=0;i<12;i++){let x=-9+rnd()*18,z=-8.4-rnd()*2;tree(x,z,.9+rnd()*.6)}for(let i=0;i<5;i++){tree(-9+i*.25,-4+i*2.5,.85+rnd()*.5);tree(9-i*.15,-4+i*2.5,.8+rnd()*.5)}
 marker('bedroom','卧室',-3.17,1.65,-2.08);marker('healing','疗愈室',1.08,1.65,-2.08);marker('bathroom','卫浴',3.34,1.5,-3.12);marker('kitchen','厨房',3.34,1.5,.83);
-marker('tea','茶廊',-1.45,.87,-1.63);marker('vegetables','菜地',-3.7,.65,1.5);marker('orchard','果树',-6.0,2.35,2.2);marker('compost','堆肥',-5.45,1.02,-3.9);marker('herbs','香草',2.65,.75,3.05);marker('water','灰水',2.92,.75,-4.92);
-marker('book','我的书',-3.01,1.05,-5.12);marker('curtain','布帘',-3.68,1.35,-2.08);marker('stove','火箭炕',-3.7,.85,-5.3);marker('altar','佛像',-.5,.85,-5.18);
+marker('tea','茶廊',-1.45,.87,-1.63);marker('vegetables','菜地',-3.7,.65,1.5);marker('orchard','果树',-6.0,2.35,2.2);marker('compost','堆肥',-5.45,1.02,-3.9);marker('herbs','香草',2.65,.75,3.05);marker('water','灰水',5.4,.75,3.55);
+marker('hall','室内过道',2.99,1.35,-.2);marker('book','我的书',-3.01,1.05,-5.12);marker('curtain','布帘',-3.68,1.35,-2.08);marker('stove','火箭炕',-3.7,.85,-5.3);marker('altar','佛像',-.5,.85,-5.18);
 for(let id of ['healing','bathroom','kitchen']){let r=rooms[id];marker('door-'+id,'门',r.door[0],1.25,r.door[1])}
 const $=id=>document.getElementById(id),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const desc={tea:'檐下喝茶、写字、占卜，也可以移开茶桌练习瑜伽。',vegetables:'几畦应季蔬菜，为一个人的餐桌而种。',orchard:'沿院墙种几棵果树，随四季生长。',compost:'落叶和菜叶的堆肥角；不处理人体排泄物。',herbs:'靠近厨房的香料与草药地。',water:'独立的灰水处理区域，实际管线与灌溉需依当地要求确定。',bedroom:'小床、书桌、火箭炕，以及通往另一个世界的书。',healing:'按摩床、香与佛像，一处安静的空间。',kitchen:'土灶、蒸笼、电磁炉和日常厨房家当。',bathroom:'浴缸、淋浴和尿粪分离式节水蹲厕。'};
+const desc={hall:'从疗愈室直接进入这条有屋顶的室内过道，通往厨房和卫浴，不必绕行院子。',tea:'檐下喝茶、写字、占卜，也可以移开茶桌练习瑜伽。',vegetables:'几畦应季蔬菜，为一个人的餐桌而种。',orchard:'沿院墙种几棵果树，随四季生长。',compost:'落叶和菜叶的堆肥角；不处理人体排泄物。',herbs:'靠近厨房的香料与草药地。',water:'独立的灰水处理区域，实际管线与灌溉需依当地要求确定。',bedroom:'小床、书桌、火箭炕，以及通往另一个世界的书。',healing:'按摩床、香与佛像，一处安静的空间。',kitchen:'土灶、蒸笼、电磁炉和日常厨房家当。',bathroom:'浴缸、淋浴和尿粪分离式节水蹲厕。'};
 let mode='orbit',az=-.20,el=.63,dist=19,eye=[.35,1.65,7.4],yaw=0,pitch=-.055,cam,look,vp,aspect=1,night=false,showRoofs=true;const target=[0,0.80,-.3],keys=new Set(),markLayer=$('markers'),info=$('info');let current=null;const fov=.88;
-const names={yard:'庭院',bedroom:'卧室',healing:'疗愈工作室',bathroom:'卫浴',kitchen:'厨房',tea:'茶廊'};
+const names={hall:'室内过道',yard:'庭院',bedroom:'卧室',healing:'疗愈工作室',bathroom:'卫浴',kitchen:'厨房',tea:'茶廊'};
 const photoLinks={bedroom:'bedroom.html?v=9',healing:'healing.html',kitchen:'kitchen.html?v=3',bathroom:'bathroom.html?v=udft'};
 const stops={yard:{inside:[.35,1.65,4.9],yaw:0},tea:{inside:[-.65,1.65,-1.0],yaw:.5}};
-function roomAt(x,z){for(let [id,r] of Object.entries(rooms)){let X=x-r.center[0],Z=z-r.center[2],lx=r.c*X-r.s*Z,lz=r.s*X+r.c*Z;if(Math.abs(lx)<r.w/2-.06&&Math.abs(lz)<r.d/2-.06)return id}return 'yard'}
+function roomAt(x,z){for(let [id,r] of Object.entries(rooms)){let X=x-r.center[0],Z=z-r.center[2],lx=r.c*X-r.s*Z,lz=r.s*X+r.c*Z;if(Math.abs(lx)<r.w/2-.06&&Math.abs(lz)<r.d/2-.06)return id}if(x>2.36&&x<3.53&&z>-3.8&&z<2.16)return 'hall';if(x>-1.81&&x<-1.14&&z>-3.65&&z<-2.44)return 'hall';return 'yard'}
 let curtainOpen=true;const originalCurtain=curtains.map(o=>o.center.slice());
 function toggleCurtain(){curtainOpen=!curtainOpen;for(let i=0;i<curtains.length;i++){let o=curtains[i];o.center=originalCurtain[i].slice();o.scale[0]=curtainOpen?.045:.25;if(!curtainOpen)o.center[0]=-3.78+.12+i*.24}$('detailText').textContent=curtainOpen?'帘子已束起，可以穿过拱门。':'帘子拉上了，点击再次打开。'}
 function toggleDoor(id){let d=privateDoors[id];if(!d)return;if(!d.closed&&Math.hypot(eye[0]-rooms[id].door[0],eye[2]-rooms[id].door[1])<.28&&mode==='walk')return;d.closed=!d.closed;d.door.center=d.closed?[d.shut[0],1.06,d.shut[1]]:d.open.slice();d.door.scale=d.closed?[d.w,2.03,.075]:[.075,2.03,1.08];$('detailText').textContent=d.closed?'门已关上。':'门已打开。'}
