@@ -63,7 +63,7 @@ const TEXT = {
   stove:  ['炉火边', '最近在想：一个人住，门怎样才算开着？'],
   herbs:  ['梁上的草药', '晒干的田野笔记。一束是一个地方，一片叶子是一句听来的话。'],
   jars:   ['瓶瓶罐罐', '装短的想法。攒满一瓶，就拿去炉子上煮成文章。'],
-  desk:   ['窗下的书桌', '可以在这里留下联系方式，让客人写信来。'],
+  desk:   ['窗下的书桌', '写信给主人的秘密邮箱：filigree.4@gmail.com'],
   cat:    ['床上的猫', '它不看书，只看火。'],
   garden: ['药草园', '艾草、薄荷、蕨。认得名字的，和还不认得的。'],
   sign:   ['往城里的路', '我在城里也有一间住处，在朋友的村子里。顺着这条路走过去就是。']
@@ -77,8 +77,7 @@ const cam = {t:-.42, p:1.33, r:12.5}, now = {t:-.42, p:1.33, r:12.5, y:1.5, k:0}
 function show(k){
   const [h,p] = TEXT[k];
   $('ct').textContent = h; $('cp').textContent = p; $('card').hidden = false;
-  $('ca').hidden = k !== 'sign'; $('ca').href = CITY; $('ca').textContent = '去城里的住处';
-  if (inside && spot[k] !== undefined){ // 转到能看见它的方向
+  $('ca').hidden = k !== 'sign' && k !== 'desk'; $('ca').href = k === 'desk' ? 'mailto:filigree.4@gmail.com' : CITY; $('ca').textContent = k === 'desk' ? '写信给我' : '去城里的住处';  if (inside && spot[k] !== undefined){ // 转到能看见它的方向
     let d = spot[k] + Math.PI - cam.t; d = Math.atan2(Math.sin(d), Math.cos(d)); cam.t += d;
   }
 }
