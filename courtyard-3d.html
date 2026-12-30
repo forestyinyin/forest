@@ -1,19 +1,20 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>林间小院 · 3D探索</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden}body{font:15px/1.5 system-ui,"PingFang SC",sans-serif;background:#b0c1aa;color:#f6f2e4}button,a,select{font:inherit}button,a,select{color:inherit}button,select{cursor:pointer}button{border:1px solid #f7efe23d;background:#304234ec;border-radius:9px;padding:9px 13px}button:hover,button.active{background:#e8d7aa;color:#2d3a2c;border-color:#e8d7aa}a{text-decoration:none}a:hover{text-decoration:underline}#scene{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}header{position:absolute;top:12px;left:12px;right:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#2b3c31ef;border:1px solid #fff3;padding:12px 16px;border-radius:12px;box-shadow:0 8px 20px #1a2c2336}header h1{font-size:18px;font-weight:500;margin:0}header a{font-size:13px;color:#eee3c6}#markers{position:absolute;inset:0;pointer-events:none}.marker{pointer-events:auto;position:absolute;transform:translate(-50%,-50%);white-space:nowrap;box-shadow:0 3px 8px #2225;border-radius:50px;font-size:13px;padding:5px 9px;line-height:1.3;background:#293f31ed;touch-action:manipulation}.marker.garden{background:#faf0d9ed;color:#314334;border:1px solid #fff8}.marker:focus,.marker:hover{background:#e9d6a5;color:#273529}.marker[hidden],[hidden]{display:none!important}#tools{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);width:min(96%,740px);display:flex;justify-content:center;gap:7px;flex-wrap:wrap}#tools button,#tools select{font-size:13px;white-space:nowrap}select{border:1px solid #f7efe23d;background:#304234ee;padding:9px 8px;border-radius:9px}#hint{position:absolute;bottom:74px;left:50%;transform:translateX(-50%);background:#263a2bdc;color:#fff1d5;padding:7px 12px;border-radius:50px;font-size:12px;white-space:nowrap}#info{position:absolute;right:16px;top:82px;max-width:310px;width:calc(100% - 32px);background:#fbf4de;color:#354132;border-radius:12px;padding:18px;box-shadow:0 8px 30px #16251a55}#info h2{font-weight:500;font-size:21px;margin:0 0 8px}#info p{margin:0 0 14px}#close{float:right;padding:4px 10px;background:#e0dbc8;color:#354132;border:none}#roomLinks{display:flex;gap:9px;flex-wrap:wrap}#roomLinks a{background:#344d38;color:white;border-radius:7px;padding:8px 12px;font-size:13px}#roomLinks a+a{background:#dedac6;color:#344333}#pad{position:absolute;bottom:101px;left:18px;display:grid;grid-template-columns:repeat(3,43px);gap:5px}#pad button{padding:10px;touch-action:none}#err{display:none;position:absolute;top:45%;left:50%;transform:translate(-50%,-50%);background:#293d30;padding:22px;border-radius:12px;text-align:center;z-index:10}#err a{text-decoration:underline}@media(max-width:600px){header{padding:10px 9px;left:6px;right:6px;top:6px}header h1{font-size:15px}header a{font-size:12px}#tools{bottom:9px;gap:5px}#tools button,#tools select{padding:7px 9px;font-size:12px}#hint{bottom:98px;font-size:11px}#pad{bottom:132px;left:10px}#info{top:63px;right:8px;max-width:260px;padding:13px}.marker{font-size:11px;padding:4px 5px}}
-</style></head><body><canvas id="scene" aria-label="可旋转、可走动的三维乡村小院"></canvas><div id="markers"></div><header><a href="index.html">← 写实小院</a><h1>林间小院 · 3D</h1><a href="https://gxgu2003-hash.github.io/chuanmen/index.html">人类社区 ↗</a></header>
-<section id="info" hidden aria-live="polite"><button id="close" aria-label="关闭">×</button><h2 id="detailTitle"></h2><p id="detailText"></p><div id="roomLinks"><a id="enter3d">进入3D房间 →</a><a id="enterPhoto">写实房间</a></div></section>
+#areas{position:absolute;bottom:66px;left:50%;transform:translateX(-50%);display:flex;max-width:95%;gap:4px;align-items:center;justify-content:center;background:#263a2bea;border:1px solid #f3e9d63d;padding:5px;border-radius:15px;white-space:nowrap}#areas button{background:transparent;border:0;font-size:13px;padding:7px 11px;border-radius:10px}#areas button:hover,#areas button.active{background:#e8d7aa;color:#2d3a2c}#hint{bottom:124px}#pad{bottom:150px}#bookActions img{width:90px;display:block;border-radius:4px;box-shadow:0 3px 9px #35352044;margin:0 0 12px}#bookActions a,#objectActions button,#goHere{display:inline-block;background:#344d38;color:white;border-radius:7px;padding:8px 10px;font-size:13px;margin:0 4px 4px 0}#objectActions button{border:0}#roomLinks a{background:#dedac6;color:#344333}#location{position:absolute;left:20px;top:80px;padding:6px 11px;border-radius:9px;background:#263a2bdc;font-size:12px} @media(max-width:600px){#areas{bottom:94px;gap:1px}#areas button{padding:7px 7px;font-size:11px}#hint{bottom:148px}#pad{bottom:184px}#location{top:60px;left:8px}#info{max-height:52vh;overflow:auto}}</style></head><body><canvas id="scene" aria-label="可旋转、可走动的三维乡村小院"></canvas><div id="markers"></div><div id="location">全景</div><header><a href="index.html">← 写实小院</a><h1>林间小院 · 连通探索</h1><a href="https://gxgu2003-hash.github.io/chuanmen/index.html">人类社区 ↗</a></header>
+<section id="info" hidden aria-live="polite"><button id="close" aria-label="关闭">×</button><h2 id="detailTitle"></h2><p id="detailText"></p><div id="roomLinks"><button id="goHere">走到这里</button><a id="enterPhoto">写实房间</a></div><div id="objectActions" hidden></div><div id="bookActions" hidden><img src="grassroots-immortals.webp" alt="Grassroots Immortals 封面"><a href="witch-forest.html?from=3d">进入女巫森林 →</a><a href="https://www.amazon.com/dp/B0H13Z3MKR" target="_blank" rel="noopener">Amazon ↗</a></div></section>
 <div id="hint">拖动旋转 · 滚轮 / 双指缩放 · 点击地点</div><div id="pad" hidden><span></span><button data-key="w" aria-label="向前">↑</button><span></span><button data-key="a" aria-label="左移">←</button><button data-key="s" aria-label="后退">↓</button><button data-key="d" aria-label="右移">→</button></div>
-<nav id="tools"><button id="orbit" class="active">俯瞰</button><button id="walk">进入院子</button><button id="roof">隐藏屋顶</button><button id="night">夜晚</button><button id="reset">重置</button><select id="locations" aria-label="选择探索地点"><option value="">探索地点</option><optgroup label="房间"><option value="bedroom">卧室</option><option value="healing">疗愈室</option><option value="kitchen">厨房</option><option value="bathroom">卫浴</option></optgroup><optgroup label="庭院"><option value="tea">茶廊</option><option value="vegetables">菜地</option><option value="orchard">果树</option><option value="compost">堆肥区</option><option value="herbs">草药与香料</option><option value="water">灰水处理</option></optgroup></select></nav>
+<nav id="areas" aria-label="空间快捷导航"><button data-area="yard">小院</button><button data-area="bedroom">卧室</button><button data-area="healing">疗愈</button><button data-area="kitchen">厨房</button><button data-area="bathroom">卫浴</button><button data-area="tea">茶廊</button></nav><nav id="tools"><button id="orbit" class="active">俯瞰</button><button id="walk">自由行走</button><button id="roof">隐藏屋顶</button><button id="night">夜晚</button><button id="reset">重置</button><select id="locations" aria-label="选择探索地点"><option value="">探索地点</option><optgroup label="房间"><option value="bedroom">卧室</option><option value="healing">疗愈室</option><option value="kitchen">厨房</option><option value="bathroom">卫浴</option></optgroup><optgroup label="庭院"><option value="tea">茶廊</option><option value="vegetables">菜地</option><option value="orchard">果树</option><option value="compost">堆肥区</option><option value="herbs">草药与香料</option><option value="water">灰水处理</option></optgroup></select></nav>
 <div id="err">这个浏览器无法启动3D。<br><a href="index.html">返回写实小院</a></div><script>
 'use strict';
 const canvas=document.getElementById('scene'),gl=canvas.getContext('webgl',{antialias:true,alpha:false});
 if(!gl){document.getElementById('err').style.display='block';throw Error('WebGL unavailable')}
 const V=`attribute vec3 p;attribute vec3 n;uniform mat4 vp;uniform vec3 center;uniform vec3 scale;uniform float spin;uniform float tilt;varying vec3 normal;varying vec3 world;varying vec3 local;void main(){float c=cos(spin),s=sin(spin);vec3 v=p*scale;float ct=cos(tilt),st=sin(tilt);v=vec3(ct*v.x-st*v.y,st*v.x+ct*v.y,v.z);v=vec3(c*v.x+s*v.z,v.y,-s*v.x+c*v.z);vec3 q=n/scale;q=vec3(ct*q.x-st*q.y,st*q.x+ct*q.y,q.z);normal=normalize(vec3(c*q.x+s*q.z,q.y,-s*q.x+c*q.z));world=v+center;local=p;gl_Position=vp*vec4(world,1.0);}`;
-const F=`precision mediump float;uniform vec3 color;uniform float kind;uniform float light;uniform float glow;varying vec3 normal;varying vec3 world;varying vec3 local;void main(){vec3 N=normalize(normal);float d=max(0.,dot(N,normalize(vec3(0.3,0.85,0.56))));float shade=(0.47+0.53*d)*light;float grain=1.;if(kind>0.5&&kind<1.5){grain=0.94+0.065*sin(world.x*54.+sin(world.z*14.)*1.4)+0.035*sin(world.y*93.+world.z*18.);}else if(kind>1.5&&kind<2.5){grain=.96+.035*sin(world.x*86.+world.z*72.+sin(world.y*60.));}else if(kind>2.5){grain=.96+.04*sin(world.x*115.)*sin(world.z*115.);}vec3 c=color*shade*grain+glow*vec3(1.,.45,.13);gl_FragColor=vec4(c,1.);}`;
+const F=`precision mediump float;uniform vec3 color;uniform float kind;uniform float light;uniform float glow;uniform float cover;uniform sampler2D coverTex;varying vec3 normal;varying vec3 world;varying vec3 local;void main(){vec3 N=normalize(normal);float d=max(0.,dot(N,normalize(vec3(0.3,0.85,0.56))));float shade=(0.47+0.53*d)*light;float grain=1.;if(kind>0.5&&kind<1.5){grain=0.94+0.065*sin(world.x*54.+sin(world.z*14.)*1.4)+0.035*sin(world.y*93.+world.z*18.);}else if(kind>1.5&&kind<2.5){grain=.96+.035*sin(world.x*86.+world.z*72.+sin(world.y*60.));}else if(kind>2.5){grain=.96+.04*sin(world.x*115.)*sin(world.z*115.);}vec3 base=color;if(cover>.5&&N.y>.8){base=texture2D(coverTex,vec2(local.x+.5,local.z+.5)).rgb;}vec3 c=base*shade*grain+glow*vec3(1.,.45,.13);gl_FragColor=vec4(c,1.);}`;
 function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
 const prog=gl.createProgram();gl.attachShader(prog,shader(gl.VERTEX_SHADER,V));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,F));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);
-const u={};for(let name of ['vp','center','scale','spin','tilt','color','kind','light','glow'])u[name]=gl.getUniformLocation(prog,name);
+const u={};for(let name of ['vp','center','scale','spin','tilt','color','kind','light','glow','cover','coverTex'])u[name]=gl.getUniformLocation(prog,name);
+const coverTexture=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,coverTexture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([84,115,77,255]));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.uniform1i(u.coverTex,0);let coverReady=false;const coverImage=new Image();coverImage.onload=()=>{gl.bindTexture(gl.TEXTURE_2D,coverTexture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,coverImage);coverReady=true};coverImage.src='grassroots-immortals.webp';
 const ap=gl.getAttribLocation(prog,'p'),an=gl.getAttribLocation(prog,'n');
 function mesh(data){let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);return {buffer:b,count:data.length/6}}
 let cv=[];const faces=[[[1,0,0],[[.5,-.5,-.5],[.5,.5,-.5],[.5,.5,.5],[.5,-.5,.5]]],[[-1,0,0],[[-.5,-.5,.5],[-.5,.5,.5],[-.5,.5,-.5],[-.5,-.5,-.5]]],[[0,1,0],[[-.5,.5,-.5],[-.5,.5,.5],[.5,.5,.5],[.5,.5,-.5]]],[[0,-1,0],[[-.5,-.5,.5],[-.5,-.5,-.5],[.5,-.5,-.5],[.5,-.5,.5]]],[[0,0,1],[[-.5,-.5,.5],[.5,-.5,.5],[.5,.5,.5],[-.5,.5,.5]]],[[0,0,-1],[[.5,-.5,-.5],[-.5,-.5,-.5],[-.5,.5,-.5],[.5,.5,-.5]]]];
@@ -44,29 +45,68 @@ for(let x of [-.76,1.45]){plank(x,1.13,6.1,.19,2.3,.21,D)}
 // Open gate wings; room for passage.
 box(-.82,.83,5.55,.09,1.65,1.12,W,1);box(1.5,.83,5.55,.09,1.65,1.12,W,1);
 box(.34,2.22,6.1,2.55,.18,.85,R);box(.34,2.39,6.1,2.42,.12,.30,'4f574f');
+const rooms={},curtains=[],privateDoors={},cutWalls=[];
 function room(cx,cz,w,d,rot,id,furnish){
- let c=Math.cos(rot),s=Math.sin(rot);
- function part(x,y,z,a,b,f,col,k=0){return box(cx+c*x+s*z,y,cz-s*x+c*z,a,b,f,col,k,id,rot)}
- part(0,.04,0,w,.17,d,'89664a',1);
- part(0,1.28,-d/2,w,2.55,.15,E,2);for(let x of [-w/2,w/2])part(x,1.28,0,.15,2.55,d,E,2);
- // front wall with open 1m doorway, small timber window on left.
- let doorX=.43,doorW=1.05,left=doorX-doorW/2,right=doorX+doorW/2;
- part((-w/2+left)/2,1.25,d/2,left+w/2,2.5,.16,E,2);
- part((right+w/2)/2,1.25,d/2,w/2-right,2.5,.16,E,2);
- part(doorX,2.31,d/2,doorW,.40,.17,E,2);
- for(let x of [left,right])part(x,1.03,d/2,.11,2.08,.21,D,1);
- part(doorX,2.07,d/2,doorW+.13,.12,.22,D,1);
- part(-.86,1.48,d/2+.10,.85,.75,.12,D,1);part(-.86,1.48,d/2+.17,.69,.59,.04,'afc5ac');
- for(let x of [-1.15,-.86,-.57])part(x,1.48,d/2+.20,.045,.66,.05,W);
- part(-.86,1.48,d/2+.2,.74,.045,.05,W);
- part(left-.20,.95,d/2+.15,.38,1.9,.08,W,1);
- furnish(part);
- obstacle(cx,cz,Math.abs(c)*w+Math.abs(s)*d,Math.abs(s)*w+Math.abs(c)*d);
+ let c=Math.cos(rot),s=Math.sin(rot),doorX=.43,doorW=1.22,left=doorX-doorW/2,right=doorX+doorW/2;
+ function pos(x,z){return [cx+c*x+s*z,cz-s*x+c*z]}
+ function part(x,y,z,a,b,f,col,k=0,oid='',mesh=cube){let [xx,zz]=pos(x,z);return shape(mesh,xx,y,zz,a,b,f,col,k,oid,rot)}
+ function solid(x,z,a,f){let [xx,zz]=pos(x,z);obstacle(xx,zz,Math.abs(c)*a+Math.abs(s)*f,Math.abs(s)*a+Math.abs(c)*f)}
+ function wall(x,y,z,a,b,f,front=false){let o=part(x,y,z,a,b,f,E,2);if(front)cutWalls.push(o);if(y-b/2<1.35)solid(x,z,a,f);return o}
+ part(0,.07,0,w,.13,d,'89664a',1);
+ for(let k=0;k<12;k++)part(-w/2+(k+.5)*w/12,.137,0,w/12-.012,.015,d,['a47d56','977451','ab855e'][k%3],1);
+ wall(0,1.28,-d/2,w,2.55,.15);for(let x of [-w/2,w/2])wall(x,1.28,0,.15,2.55,d);
+ // Real openings, collision rectangles are walls only, not entire rooms.
+ wall((-w/2+left)/2,1.25,d/2,left+w/2,2.5,.16,true);
+ wall((right+w/2)/2,1.25,d/2,w/2-right,2.5,.16,true);
+ if(id==='bedroom'){
+  // Arched entrance: masonry segments above the open path.
+  for(let i=0;i<18;i++){let x=left+(i+.5)*doorW/18,r=doorW/2;let bottom=1.55+Math.sqrt(Math.max(0,r*r-(x-doorX)**2));let h=2.5-bottom;let o=part(x,bottom+h/2,d/2,doorW/18+.005,h,.16,E,2);cutWalls.push(o)}
+  for(let i=0;i<24;i++){let a=Math.PI*i/24,x=doorX+Math.cos(a)*.65,y=1.55+Math.sin(a)*.65;let o=part(x,y,d/2+.10,.10,.10,.13,D,1);cutWalls.push(o)}
+  for(let x of [left,right])cutWalls.push(part(x,.79,d/2+.10,.09,1.55,.12,D,1));
+  for(let i=0;i<5;i++){let o=part(left+.045+i*.023,.84,d/2+.13,.045,1.64,.075,i%2?'c7b99f':'d7c9b2',3,'curtain');curtains.push(o);cutWalls.push(o)}
+ }else{
+  cutWalls.push(part(doorX,2.30,d/2,doorW,.40,.17,E,2));
+  for(let x of [left,right])cutWalls.push(part(x,1.03,d/2,.075,2.08,.21,D,1));
+  cutWalls.push(part(doorX,2.07,d/2,doorW+.13,.12,.22,D,1));
+  // Doors rest open; visitors may close them for privacy.
+  const door=part(left+.06,1.06,d/2-.55,.075,2.03,1.08,W,1,'door-'+id);
+  privateDoors[id]={door,closed:false,open:door.center.slice(),shut:[...pos(doorX,d/2)].map(v=>v),rot,c,s,cx,cz,x:doorX,z:d/2,w:doorW};
+ }
+ // Timber window frames on the courtyard side.
+ for(let [x,y,a,b,col] of [[-.86,1.48,.85,.75,D],[-.86,1.48,.69,.59,'afc5ac']])cutWalls.push(part(x,y,d/2+.12,a,b,.065,col,1));
+ for(let x of [-1.15,-.86,-.57])cutWalls.push(part(x,1.48,d/2+.17,.045,.66,.05,W));
+ cutWalls.push(part(-.86,1.48,d/2+.18,.74,.045,.05,W));
+ furnish(part,solid);
+ let [ix,iz]=pos(doorX,.95),[ox,oz]=pos(doorX,d/2+.43),[dx,dz]=pos(doorX,d/2);
+ rooms[id]={inside:[ix,1.65,iz],outside:[ox,1.65,oz],door:[dx,dz],yaw:rot,center:[cx,1,cz],w,d,rot,c,s};
 }
-room(-3.6,-4.0,3.6,3.5,0,'bedroom',p=>{p(-.9,.24,-.7,1.2,.44,1.9,W,1);p(-.9,.53,-.7,1.15,.20,1.7,'bdbba0');p(-.9,.67,-1.30,1,.13,.48,'e3d4bd');p(.95,.82,-.9,1.05,.09,.59,W,1);for(let x of [.51,1.39])p(x,.42,-.9,.09,.8,.09,W);p(.98,.9,-.9,.27,.07,.33,'74939c')});
-room(.65,-4.0,3.6,3.5,0,'healing',p=>{p(0,.82,-.45,1.03,.15,1.95,'d9d5bd');for(let x of [-.42,.42])for(let z of [-1.2,.3])p(x,.42,z,.10,.78,.10,W);p(-1.12,.61,-1.1,.55,.1,.55,W);p(-1.12,.86,-1.1,.21,.38,.21,'b99352')});
-room(5.15,-3.55,3.65,3.35,-Math.PI/2,'bathroom',p=>{p(-.7,.39,-.65,1.0,.65,1.25,'dedecf');p(-.7,.75,-.65,.75,.035,1.0,'92b0b0');p(.88,.065,-.8,.62,.10,.88,'e4e2d9');p(.88,.13,-.85,.31,.03,.39,'68807a');p(.88,.14,-.53,.22,.025,.17,'9db2ae')});
-room(5.15,.40,4.02,3.35,-Math.PI/2,'kitchen',p=>{p(-1.25,.47,-.9,.74,.86,.74,E,2);p(-1.25,.95,-.9,.57,.15,.57,D);p(.35,.67,-1.12,1.7,.12,.65,W,1);p(.55,.77,-1.12,.54,.08,.42,'525b55');p(1.4,.8,-.75,.64,1.6,.68,'c6c9bd')});
+room(-3.6,-4.0,3.6,3.5,0,'bedroom',(p,s)=>{
+ p(-.98,.23,-.55,1.20,.45,1.98,D,1);p(-.98,.53,-.55,1.15,.18,1.88,'b9b49a',3);p(-.98,.67,-1.25,1.05,.15,.43,'eee3ca',3);p(-.98,.64,-.15,1.18,.10,1.16,'718763',3);
+ for(let z of [-.95,-.1]){p(-.35,.22,z,.065,.30,.74,W,1);p(-.31,.23,z,.038,.06,.18,D)}
+ s(-.98,-.55,1.2,1.98);
+ for(let y of [1.29,1.69,2.09]){p(-1.60,y,-.72,.23,.06,1.3,W,1);for(let i=0;i<8;i++)p(-1.57,y+.12,-1.23+i*.14,.16,.20,.10,['8c9160','93674d','c1a876','73868c'][i%4]);}
+ p(.95,.84,-1.17,1.20,.10,.62,W,1);for(let x of [.43,1.46])for(let z of [-1.4,-.94])p(x,.44,z,.075,.78,.075,D,1);
+ p(1.13,.91,-1.27,.39,.05,.24,'505955');p(1.13,1.04,-1.39,.39,.26,.07,'728982');
+ p(.59,.924,-1.12,.24,.058,.35,'d8c9a5',0,'book');let o=p(.59,.963,-1.12,.25,.018,.36,'54734d',0,'book');o.cover=true; s(.95,-1.17,1.2,.62);
+ p(1.05,.44,-.11,.40,.10,.40,W,1);for(let x of [.90,1.20])for(let z of [-.26,.04])p(x,.23,z,.06,.43,.06,D,1);p(1.05,.73,.07,.42,.46,.07,W,1);s(1.05,-.11,.43,.42);
+ p(-.10,.44,-1.30,.52,.86,.52,'a88662',2,'stove',cylinder);p(-.10,1.59,-1.30,.13,1.55,.13,'3b4238',0,'stove',cylinder);p(-.10,.33,-1.02,.22,.24,.06,'4a382b',0,'stove');s(-.1,-1.3,.52,.52);
+ // Foldaway guest bed cabinet, currently stored.
+ p(-1.56,1.10,1.04,.22,1.95,.75,W,1);p(-1.43,1.65,1.04,.035,.12,.21,D);
+});
+room(.65,-4.0,3.6,3.5,0,'healing',(p,s)=>{
+ p(-.35,.82,-.40,.91,.16,1.80,'dad4bb',3);for(let x of [-.72,.02])for(let z of [-1.12,.32])p(x,.43,z,.085,.78,.085,W,1);p(-.35,.91,-1.05,.72,.12,.34,'ede0c8',3);s(-.35,-.4,.91,1.8);
+ p(-1.15,.62,-1.18,.65,.11,.57,W,1);for(let x of [-1.39,-.91])for(let z of [-1.37,-1])p(x,.33,z,.07,.58,.07,D);p(-1.15,.81,-1.18,.32,.34,.24,'b8a064',0,'altar',sphere);p(-1.15,1.05,-1.18,.18,.17,.18,'c5ab78',0,'altar',sphere);p(-.90,.71,-1.20,.13,.08,.14,'625b46');p(1.2,1.47,-1.66,.52,.40,.06,'a99165',1);p(1.2,1.47,-1.62,.44,.32,.02,'e1d6be');s(-1.15,-1.18,.65,.57);
+});
+room(5.15,-3.55,3.65,3.35,-Math.PI/2,'bathroom',(p,s)=>{
+ p(-.8,.11,-.68,1.04,.23,1.43,'deded2');for(let x of [-1.27,-.33])p(x,.45,-.68,.10,.67,1.43,'deded2');for(let z of [-1.35,-.01])p(-.8,.45,z,.94,.67,.10,'deded2');p(-.8,.40,-.68,.83,.04,1.20,'8ea6a0');p(-1.29,1.45,-.55,.06,1.42,.06,'9da6a2');p(-1.10,2.14,-.55,.36,.045,.045,'9da6a2');p(-.94,2.09,-.55,.20,.05,.20,'aab5b1',0,'',cylinder);s(-.8,-.68,1.04,1.43);
+ p(.89,.065,-.75,.66,.11,.88,'e4e2d9');p(.89,.128,-.88,.33,.025,.39,'74827a');p(.89,.14,-.51,.25,.025,.17,'9db2ae');p(.89,.154,-.70,.40,.03,.04,'e4e2d9');p(.89,.89,-1.43,.46,.37,.16,'e4e2d9');s(.89,-.75,.66,.88);
+ p(1.42,.54,.51,.54,.76,.55,W,1);p(1.42,.92,.51,.63,.10,.62,'e2e3d8');p(1.42,.98,.51,.43,.02,.42,'a1b3ac');p(1.62,1.10,.51,.06,.24,.06,'a3aaa4');s(1.42,.51,.54,.55);
+});
+room(5.15,.40,4.02,3.35,-Math.PI/2,'kitchen',(p,s)=>{
+ p(-1.25,.46,-.95,.95,.88,.91,E,2);p(-1.25,.94,-.95,.64,.14,.64,'42493d',0,'',cylinder);p(-1.25,.45,-.46,.36,.33,.035,D);p(-1.25,1.56,-1.30,.15,1.5,.15,'413e35',0,'',cylinder);p(-1.25,1.08,-.95,.49,.20,.49,'b7a16b',1,'',cylinder);s(-1.25,-.95,.95,.91);
+ p(.08,.82,-1.24,1.44,.12,.68,W,1);for(let x of [-.55,.70])for(let z of [-1.49,-1.0])p(x,.41,z,.08,.80,.08,D);p(-.25,.91,-1.23,.46,.07,.46,'434c46');p(.54,.89,-1.23,.43,.03,.42,'a3b3ad');p(.78,1.13,-1.43,.06,.36,.06,'b2b7ab');p(-.21,1.76,-1.48,.60,.34,.28,'c3c4b5');s(.08,-1.24,1.44,.68);
+ p(1.48,.88,-.92,.67,1.75,.74,'c9ccc0');p(1.48,1.18,-.53,.63,.05,.03,'939e91');p(1.72,.96,-.52,.045,.22,.05,'8b978a');s(1.48,-.92,.67,.74);
+});
 // Rear continuous roof and eaves. The front half extends over porch.
 function roof(cx,cz,length,halfBack,halfFront,rot=0,ridge=3.48){let c=Math.cos(rot),s=Math.sin(rot);
  for(let sign of [-1,1]){let run=sign<0?halfBack:halfFront,drop=sign<0?.90:1.05,angle=Math.atan2(drop,run),span=Math.hypot(run,drop);let o=roofbox(cx+s*sign*run/2,ridge-drop/2,cz+c*sign*run/2,span,.16,length,R,2,'',rot+Math.PI/2);o.tilt=sign*angle;
@@ -75,9 +115,9 @@ function roof(cx,cz,length,halfBack,halfFront,rot=0,ridge=3.48){let c=Math.cos(r
 box(-1.475,1.28,-4.0,.65,2.55,3.5,E,2);obstacle(-1.475,-4,.65,3.5);
 roof(-1.42,-4,8.55,1.9,3.0,0);roof(5.15,-1.56,8.45,1.90,1.90,-Math.PI/2);
 box(-1.42,.12,-1.77,8.4,.24,1.4,'898678',2);box(-1.42,.045,-.97,8.4,.09,.22,'aaa08e',2);
-for(let x of [-5.43,-2.75,.02,2.74])plank(x,1.27,-1.12,.15,2.4,.15,D);
+for(let x of [-5.43,-2.75,.02,2.74]){plank(x,1.27,-1.12,.15,2.4,.15,D);obstacle(x,-1.12,.15,.15)}
 plank(-1.42,2.42,-1.12,8.5,.18,.16,D);
-box(-1.45,.53,-1.75,1.12,.11,.58,W,1,'tea');for(let x of [-1.89,-1.01])for(let z of [-1.98,-1.52])plank(x,.32,z,.07,.40,.07);
+box(-1.45,.53,-1.75,1.12,.11,.58,W,1,'tea');obstacle(-1.45,-1.75,1.12,.58);for(let x of [-1.89,-1.01])for(let z of [-1.98,-1.52])plank(x,.32,z,.07,.40,.07);
 for(let [x,z] of [[-2.15,-1.7],[-.77,-1.7],[-1.45,-1.20]])cyl(x,.31,z,.54,.13,.54,'c9b391',3,'tea');
 ball(-1.47,.67,-1.74,.22,.19,.22,'8f7754',0,'tea');for(let x of [-1.72,-1.23])cyl(x,.64,-1.72,.11,.10,.11,'d8d3c2',0,'tea');
 // Vegetable beds, raised edges and low-poly foliage.
@@ -87,21 +127,43 @@ plank(-2.65,1.61,2.55,.05,.05,1.7,'a79460');
 for(let [x,z,sc] of [[-6.1,-2.5,1.1],[-6.05,2.4,.86],[-5.85,4.7,.77]])tree(x,z,sc,true);
 for(let x of [-6,-4.86]){box(x,.34,-4.4,1,.68,1.0,'69523a',2,'compost');for(let y of [.16,.36,.56])box(x,y,-3.88,.99,.14,.07,W,1,'compost');box(x,.71,-4.4,1.08,.07,1.07,W,1,'compost')}
 for(let i=0;i<22;i++){let x=2.2+rnd()*.95,z=2.4+rnd()*1.3;ball(x,.24+rnd()*.12,z,.30,.37,.30,['657e4e','829657','aa9d71'][i%3],0,'herbs');if(i%4===0)ball(x,.49,z,.11,.21,.11,'8d81a5',0,'herbs')}
-box(2.65,.06,3.05,1.4,.12,1.9,'77654a',2,'herbs');
-box(2.8,.13,-3.3,.83,.26,1.4,'919481',2,'water');for(let i=0;i<12;i++){let x=2.51+rnd()*.59,z=-3.89+rnd()*1.15;cyl(x,.52,z,.04,.85,.04,'778951',0,'water');ball(x,.91,z,.07,.20,.07,'a5a474',0,'water')}
+box(2.65,.06,3.05,1.4,.12,1.9,'77654a',2,'herbs');obstacle(2.65,3.05,1.4,1.9);
+box(2.92,.13,-4.92,.73,.26,1.10,'919481',2,'water');obstacle(2.92,-4.92,.73,1.10);for(let i=0;i<12;i++){let x=2.61+rnd()*.59,z=-5.40+rnd()*.92;cyl(x,.52,z,.04,.85,.04,'778951',0,'water');ball(x,.91,z,.07,.20,.07,'a5a474',0,'water')}
 for(let i=0;i<12;i++){let x=-9+rnd()*18,z=-8.4-rnd()*2;tree(x,z,.9+rnd()*.6)}for(let i=0;i<5;i++){tree(-9+i*.25,-4+i*2.5,.85+rnd()*.5);tree(9-i*.15,-4+i*2.5,.8+rnd()*.5)}
-marker('bedroom','卧室',-3.15,1.65,-2.1,'bedroom-3d.html?v=guest-1','bedroom.html?v=9');marker('healing','疗愈室',1.1,1.65,-2.1,'healing-3d.html','healing.html');marker('bathroom','卫浴',3.34,1.5,-3.12,'bathroom-3d.html?v=udft','bathroom.html?v=udft');marker('kitchen','厨房',3.34,1.5,.83,'kitchen-3d.html?v=3','kitchen.html?v=3');
-marker('tea','茶廊',-1.45,.87,-1.63);marker('vegetables','菜地',-3.7,.65,1.5);marker('orchard','果树',-6.0,2.35,2.2);marker('compost','堆肥',-5.45,1.02,-3.9);marker('herbs','香草',2.65,.75,3.05);marker('water','灰水',2.8,.58,-2.72);
+marker('bedroom','卧室',-3.17,1.65,-2.08);marker('healing','疗愈室',1.08,1.65,-2.08);marker('bathroom','卫浴',3.34,1.5,-3.12);marker('kitchen','厨房',3.34,1.5,.83);
+marker('tea','茶廊',-1.45,.87,-1.63);marker('vegetables','菜地',-3.7,.65,1.5);marker('orchard','果树',-6.0,2.35,2.2);marker('compost','堆肥',-5.45,1.02,-3.9);marker('herbs','香草',2.65,.75,3.05);marker('water','灰水',2.92,.75,-4.92);
+marker('book','我的书',-3.01,1.05,-5.12);marker('curtain','布帘',-3.68,1.35,-2.08);marker('stove','火箭炕',-3.7,.85,-5.3);marker('altar','佛像',-.5,.85,-5.18);
+for(let id of ['healing','bathroom','kitchen']){let r=rooms[id];marker('door-'+id,'门',r.door[0],1.25,r.door[1])}
 const $=id=>document.getElementById(id),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const desc={tea:'檐下喝茶、写字、占卜，也可以移开茶桌练习瑜伽。',vegetables:'几畦应季蔬菜，为一个人的餐桌而种。',orchard:'沿院墙种几棵果树，随四季生长。',compost:'落叶和菜叶的堆肥角；不处理人体排泄物。',herbs:'靠近厨房的香料与草药地。',water:'独立的灰水处理区域，实际管线与灌溉需依当地要求确定。',bedroom:'小床、书桌、火箭炕，以及通往另一个世界的书。',healing:'按摩床、香与佛像，一处安静的空间。',kitchen:'土灶、蒸笼、电磁炉和日常厨房家当。',bathroom:'浴缸、淋浴和尿粪分离式节水蹲厕。'};
-let mode='orbit',az=-.20,el=.63,dist=19,eye=[.35,1.58,5.15],yaw=0,pitch=-.055,cam,look,vp,aspect=1,night=false,showRoofs=true;const target=[0,0.80,-.3],keys=new Set(),markLayer=$('markers'),info=$('info');let current=null;const fov=.88;
-function inspect(id){const p=points.find(p=>p.id===id);if(!p)return;current=p;$('detailTitle').textContent=p.name;$('detailText').textContent=desc[id];$('roomLinks').hidden=!p.href;if(p.href){$('enter3d').href=p.href;$('enterPhoto').href=p.photo}info.hidden=false}
-for(let p of points){const b=document.createElement('button');b.className='marker '+(p.href?'door':'garden');b.textContent=p.name;b.type='button';b.onclick=()=>inspect(p.id);b.setAttribute('aria-label','探索'+p.name);markLayer.appendChild(b);p.element=b}
-$('close').onclick=()=>{info.hidden=true;current=null};$('locations').onchange=e=>{if(e.target.value)inspect(e.target.value);e.target.value=''};
-function modeSet(m){mode=m;keys.clear();$('orbit').classList.toggle('active',m==='orbit');$('walk').classList.toggle('active',m==='walk');$('pad').hidden=m!=='walk';$('hint').textContent=m==='orbit'?'拖动旋转 · 滚轮 / 双指缩放 · 点击地点':'拖动看四周 · WASD / 方向键或下方按键行走';info.hidden=true}
-$('orbit').onclick=()=>modeSet('orbit');$('walk').onclick=()=>{eye=[.35,1.58,5.15];yaw=0;pitch=-.055;modeSet('walk')};$('reset').onclick=()=>{az=-.20;el=.63;dist=19;modeSet('orbit');showRoofs=true;roofs.forEach(o=>o.visible=true);$('roof').textContent='隐藏屋顶';$('roof').classList.remove('active')};
-$('roof').onclick=()=>{showRoofs=!showRoofs;roofs.forEach(o=>o.visible=showRoofs);$('roof').textContent=showRoofs?'隐藏屋顶':'显示屋顶';$('roof').classList.toggle('active',!showRoofs)};
-$('night').onclick=()=>{night=!night;$('night').textContent=night?'白天':'夜晚';$('night').classList.toggle('active',night)};
+let mode='orbit',az=-.20,el=.63,dist=19,eye=[.35,1.65,7.4],yaw=0,pitch=-.055,cam,look,vp,aspect=1,night=false,showRoofs=true;const target=[0,0.80,-.3],keys=new Set(),markLayer=$('markers'),info=$('info');let current=null;const fov=.88;
+const names={yard:'庭院',bedroom:'卧室',healing:'疗愈工作室',bathroom:'卫浴',kitchen:'厨房',tea:'茶廊'};
+const photoLinks={bedroom:'bedroom.html?v=9',healing:'healing.html',kitchen:'kitchen.html?v=3',bathroom:'bathroom.html?v=udft'};
+const stops={yard:{inside:[.35,1.65,4.9],yaw:0},tea:{inside:[-.65,1.65,-1.0],yaw:.5}};
+function roomAt(x,z){for(let [id,r] of Object.entries(rooms)){let X=x-r.center[0],Z=z-r.center[2],lx=r.c*X-r.s*Z,lz=r.s*X+r.c*Z;if(Math.abs(lx)<r.w/2-.06&&Math.abs(lz)<r.d/2-.06)return id}return 'yard'}
+let curtainOpen=true;const originalCurtain=curtains.map(o=>o.center.slice());
+function toggleCurtain(){curtainOpen=!curtainOpen;for(let i=0;i<curtains.length;i++){let o=curtains[i];o.center=originalCurtain[i].slice();o.scale[0]=curtainOpen?.045:.25;if(!curtainOpen)o.center[0]=-3.78+.12+i*.24}$('detailText').textContent=curtainOpen?'帘子已束起，可以穿过拱门。':'帘子拉上了，点击再次打开。'}
+function toggleDoor(id){let d=privateDoors[id];if(!d)return;if(!d.closed&&Math.hypot(eye[0]-rooms[id].door[0],eye[2]-rooms[id].door[1])<.28&&mode==='walk')return;d.closed=!d.closed;d.door.center=d.closed?[d.shut[0],1.06,d.shut[1]]:d.open.slice();d.door.scale=d.closed?[d.w,2.03,.075]:[.075,2.03,1.08];$('detailText').textContent=d.closed?'门已关上。':'门已打开。'}
+function interact(id){
+ if(id==='curtain'){toggleCurtain();inspect(id);return}
+ if(id.startsWith('door-')){toggleDoor(id.slice(5));inspect(id);return}
+ inspect(id)
+}
+function inspect(id){const p=points.find(p=>p.id===id);if(!p)return;current=p;$('detailTitle').textContent=p.name;$('detailText').textContent=desc[id]||({book:'Grassroots Immortals: Exploring Non-Capitalist Lifestyles in Contemporary Rural China',curtain:curtainOpen?'布帘已束起。':'布帘已拉上。',stove:'冬天可以在火箭炕旁取暖。',altar:'小佛像和安静的疗愈空间。'}[id]||'');if(id.startsWith('door-'))$('detailText').textContent=privateDoors[id.slice(5)].closed?'门已关上。':'门已打开。';
+ $('roomLinks').hidden=!(id in rooms||id==='tea');$('enterPhoto').hidden=!photoLinks[id];if(photoLinks[id])$('enterPhoto').href=photoLinks[id];$('bookActions').hidden=id!=='book';let actions=$('objectActions');actions.hidden=true;actions.replaceChildren();
+ if(id==='curtain'||id.startsWith('door-')){actions.hidden=false;let b=document.createElement('button');b.textContent=id==='curtain'?(curtainOpen?'拉上布帘':'束起布帘'):(privateDoors[id.slice(5)].closed?'开门':'关门');b.onclick=()=>interact(id);actions.appendChild(b)}
+ info.hidden=false
+}
+function moveTo(id){let dest=rooms[id]||stops[id];if(!dest)return;if(privateDoors[id]&&privateDoors[id].closed)toggleDoor(id);if(id==='bedroom'&&!curtainOpen)toggleCurtain();eye=dest.inside.slice();yaw=dest.yaw;pitch=-.045;modeSet('walk');setArea(id)}
+function setArea(id){$('location').textContent=mode==='orbit'?'全景':names[id]||'庭院';for(let b of document.querySelectorAll('[data-area]'))b.classList.toggle('active',b.dataset.area===id)}
+$('goHere').onclick=()=>{if(current)moveTo(current.id)};
+for(let p of points){const b=document.createElement('button');b.className='marker '+(p.id in rooms?'door':'garden');b.textContent=p.name;b.type='button';b.onclick=()=>p.id in rooms?moveTo(p.id):inspect(p.id);b.setAttribute('aria-label','探索'+p.name);markLayer.appendChild(b);p.element=b}
+for(let b of document.querySelectorAll('[data-area]'))b.onclick=()=>moveTo(b.dataset.area);
+$('close').onclick=()=>{info.hidden=true;current=null};$('locations').onchange=e=>{if(e.target.value){if(e.target.value in rooms||e.target.value==='tea')moveTo(e.target.value);else inspect(e.target.value)}e.target.value=''};
+function roofState(){for(let o of roofs)o.visible=showRoofs;for(let o of cutWalls)o.visible=mode==='walk'||showRoofs;$('roof').textContent=showRoofs?'隐藏屋顶':'显示屋顶';$('roof').classList.toggle('active',!showRoofs)}
+function modeSet(m){mode=m;if(m==='walk')showRoofs=true;keys.clear();$('orbit').classList.toggle('active',m==='orbit');$('walk').classList.toggle('active',m==='walk');$('pad').hidden=m!=='walk';$('hint').textContent=m==='orbit'?'拖动旋转 · 滚轮 / 双指缩放 · 点击地点':'拖动看四周 · WASD / 方向键行走';info.hidden=true;roofState();setArea(m==='walk'?roomAt(eye[0],eye[2]):'')}
+$('orbit').onclick=()=>modeSet('orbit');$('walk').onclick=()=>{if(mode!=='walk')modeSet('walk')};$('reset').onclick=()=>{az=-.20;el=.63;dist=19;eye=[.35,1.65,7.4];yaw=0;pitch=-.055;showRoofs=true;modeSet('orbit')};
+$('roof').onclick=()=>{showRoofs=!showRoofs;roofState()};$('night').onclick=()=>{night=!night;$('night').textContent=night?'白天':'夜晚';$('night').classList.toggle('active',night)};
 window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(mode==='walk'&&['w','a','s','d','arrowup','arrowleft','arrowdown','arrowright'].includes(k)&&!['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)){e.preventDefault();keys.add(k)}});window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>keys.clear());
 for(let b of document.querySelectorAll('[data-key]')){b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys.add(b.dataset.key)};for(let evt of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(evt,()=>keys.delete(b.dataset.key))}
 let pointers=new Map,gap=0,dragged=false;
@@ -109,16 +171,23 @@ canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pointers.set(e.po
 canvas.onpointermove=e=>{if(!pointers.has(e.pointerId))return;let [x,y]=pointers.get(e.pointerId),dx=e.clientX-x,dy=e.clientY-y;pointers.set(e.pointerId,[e.clientX,e.clientY]);if(Math.abs(dx)+Math.abs(dy)>1)dragged=true;if(pointers.size===2){let [a,b]=[...pointers.values()],g=Math.hypot(a[0]-b[0],a[1]-b[1]);if(mode==='orbit'&&g>0&&gap>0)dist=clamp(dist*gap/g,10,47);gap=g;return}if(mode==='orbit'){az-=dx*.007;el=clamp(el+dy*.006,.16,1.40)}else{yaw-=dx*.005;pitch=clamp(pitch-dy*.005,-1.10,1.10)}};
 canvas.onpointerup=e=>{if(!dragged&&pointers.size===1)pick(e.clientX,e.clientY);pointers.delete(e.pointerId)};canvas.onpointercancel=e=>pointers.delete(e.pointerId);canvas.addEventListener('wheel',e=>{e.preventDefault();if(mode==='orbit')dist=clamp(dist*Math.exp(e.deltaY*.001),10,47)},{passive:false});
 function pick(px,py){if(!vp)return;const r=canvas.getBoundingClientRect(),sx=(px-r.left)/r.width*2-1,sy=1-(py-r.top)/r.height*2;let f=norm(sub(look,cam)),right=norm(cross(f,[0,1,0])),up=cross(right,f),t=Math.tan(fov/2),dir=norm(add(f,add(mul(right,sx*t*aspect),mul(up,sy*t))));let near=Infinity,best=null;
-for(let o of objects){if(!o.visible||!o.id)continue;let lo=0,hi=120;for(let i=0;i<3;i++){let radius=i===1?o.scale[1]/2:Math.max(o.scale[0],o.scale[2])/2,min=o.center[i]-radius,max=o.center[i]+radius;if(Math.abs(dir[i])<1e-6){if(cam[i]<min||cam[i]>max){lo=121;break}}else{let a=(min-cam[i])/dir[i],b=(max-cam[i])/dir[i];lo=Math.max(lo,Math.min(a,b));hi=Math.min(hi,Math.max(a,b));if(lo>hi)break}}if(lo<=hi&&lo<near){near=lo;best=o.id}}
+for(let o of objects){if(!o.visible)continue;let c=Math.cos(o.spin),s=Math.sin(o.spin),rel=sub(cam,o.center),origin=[c*rel[0]-s*rel[2],rel[1],s*rel[0]+c*rel[2]],ray=[c*dir[0]-s*dir[2],dir[1],s*dir[0]+c*dir[2]],lo=0,hi=120;for(let i=0;i<3;i++){let radius=o.scale[i]/2;if(Math.abs(ray[i])<1e-6){if(Math.abs(origin[i])>radius){lo=121;break}}else{let a=(-radius-origin[i])/ray[i],b=(radius-origin[i])/ray[i];lo=Math.max(lo,Math.min(a,b));hi=Math.min(hi,Math.max(a,b));if(lo>hi)break}}if(lo<=hi&&lo<near){near=lo;best=o.id}}
 if(best)inspect(best);else info.hidden=true}
-function free(x,z){return x>-6.78&&x<6.78&&z>-5.8&&z<5.88&&!coll.some(a=>x>a[0]&&x<a[1]&&z>a[2]&&z<a[3])}
+function free(x,z){
+ if(x<=-6.78||x>=6.78||z<=-5.8||z>=8.35)return false;
+ if(z>5.88&&(x<-.59||x>1.23))return false;
+ if(coll.some(a=>x>a[0]&&x<a[1]&&z>a[2]&&z<a[3]))return false;
+ if(!curtainOpen&&Math.abs(x+3.17)<.75&&Math.abs(z+2.25)<.20)return false;
+ for(let [id,d] of Object.entries(privateDoors)){if(d.closed){let X=x-rooms[id].door[0],Z=z-rooms[id].door[1],lx=d.c*X-d.s*Z,lz=d.s*X+d.c*Z;if(Math.abs(lx)<d.w/2+.18&&Math.abs(lz)<.22)return false}}
+ return true
+}
 gl.enable(gl.DEPTH_TEST);let prev=performance.now();
 function render(now){let dt=Math.max(0,Math.min((now-prev)/1000,.05));prev=now;
 let dpr=Math.min(window.devicePixelRatio||1,1.6),w=Math.max(1,Math.round(canvas.clientWidth*dpr)),h=Math.max(1,Math.round(canvas.clientHeight*dpr));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}gl.viewport(0,0,w,h);aspect=w/h;
-if(mode==='orbit'){let d=dist*Math.max(1,1.05/aspect);cam=add(target,[d*Math.cos(el)*Math.sin(az),d*Math.sin(el),d*Math.cos(el)*Math.cos(az)]);look=target}else{let f=Number(keys.has('w')||keys.has('arrowup'))-Number(keys.has('s')||keys.has('arrowdown')),s=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft')),v=Math.max(1,Math.hypot(f,s));let dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*dt*2.4/v,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*dt*2.4/v;let nx=eye[0]+dx,nz=eye[2]+dz;if(free(nx,eye[2]))eye[0]=nx;if(free(eye[0],nz))eye[2]=nz;cam=eye;look=add(eye,[-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch)])}
+if(mode==='orbit'){let d=dist*Math.max(1,1.05/aspect);cam=add(target,[d*Math.cos(el)*Math.sin(az),d*Math.sin(el),d*Math.cos(el)*Math.cos(az)]);look=target}else{let f=Number(keys.has('w')||keys.has('arrowup'))-Number(keys.has('s')||keys.has('arrowdown')),s=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft')),v=Math.max(1,Math.hypot(f,s));let dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*dt*2.4/v,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*dt*2.4/v;let nx=eye[0]+dx,nz=eye[2]+dz;if(free(nx,eye[2]))eye[0]=nx;if(free(eye[0],nz))eye[2]=nz;cam=eye;setArea(roomAt(eye[0],eye[2]));look=add(eye,[-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch)])}
 vp=mm(perspective(fov,aspect),view(cam,look));gl.uniformMatrix4fv(u.vp,false,new Float32Array(vp));gl.clearColor(...(night?[.085,.12,.16,1]:[.69,.77,.68,1]));gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-let lastMesh=null;for(let o of objects){if(!o.visible)continue;if(o.mesh!==lastMesh){lastMesh=o.mesh;gl.bindBuffer(gl.ARRAY_BUFFER,o.mesh.buffer);gl.enableVertexAttribArray(ap);gl.enableVertexAttribArray(an);gl.vertexAttribPointer(ap,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(an,3,gl.FLOAT,false,24,12)}gl.uniform3fv(u.center,o.center);gl.uniform3fv(u.scale,o.scale);gl.uniform1f(u.spin,o.spin);gl.uniform1f(u.tilt,o.tilt||0);gl.uniform3fv(u.color,o.color);gl.uniform1f(u.kind,o.kind);gl.uniform1f(u.light,night?.42:1.0);gl.uniform1f(u.glow,0);gl.drawArrays(gl.TRIANGLES,0,o.mesh.count)}
-for(let p of points){let q=project(vp,p.xyz),x=q[0]/q[3],y=q[1]/q[3],visible=q[3]>0&&Math.abs(x)<.94&&Math.abs(y)<.86;p.element.hidden=!visible;if(visible){p.element.style.left=(x+1)*50+'%';p.element.style.top=(1-y)*50+'%';}}
+let lastMesh=null;for(let o of objects){if(!o.visible)continue;if(o.mesh!==lastMesh){lastMesh=o.mesh;gl.bindBuffer(gl.ARRAY_BUFFER,o.mesh.buffer);gl.enableVertexAttribArray(ap);gl.enableVertexAttribArray(an);gl.vertexAttribPointer(ap,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(an,3,gl.FLOAT,false,24,12)}gl.uniform3fv(u.center,o.center);gl.uniform3fv(u.scale,o.scale);gl.uniform1f(u.spin,o.spin);gl.uniform1f(u.tilt,o.tilt||0);gl.uniform3fv(u.color,o.color);gl.uniform1f(u.kind,o.kind);gl.uniform1f(u.light,night?.42:1.0);gl.uniform1f(u.glow,0);gl.uniform1f(u.cover,o.cover&&coverReady?1:0);gl.drawArrays(gl.TRIANGLES,0,o.mesh.count)}
+for(let p of points){let q=project(vp,p.xyz),x=q[0]/q[3],y=q[1]/q[3],visible=q[3]>0&&Math.abs(x)<.94&&Math.abs(y)<.86;let a=mode==="walk"?roomAt(eye[0],eye[2]):"orbit";let insideItems={book:"bedroom",stove:"bedroom",altar:"healing"};if(p.id in insideItems)visible=visible&&(a===insideItems[p.id]||(!showRoofs&&mode==="orbit"));else if(p.id==="curtain"||p.id.startsWith("door-"))visible=visible&&mode==="walk"&&Math.hypot(eye[0]-p.xyz[0],eye[2]-p.xyz[2])<2.5;else if(mode==="walk"){visible=visible&&(a==="yard"||p.id===a)&&Math.hypot(eye[0]-p.xyz[0],eye[2]-p.xyz[2])<8;if(p.id===a)visible=false;}p.element.hidden=!visible;if(visible){p.element.style.left=(x+1)*50+'%';p.element.style.top=(1-y)*50+'%';}}
 requestAnimationFrame(render)}
 requestAnimationFrame(render);
 </script></body></html>
