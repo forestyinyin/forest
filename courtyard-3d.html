@@ -64,7 +64,7 @@ function plank(x,y,z,w,h,d,c=W){return box(x,y,z,w,h,d,c,1)}
 function tree(x,z,scale=1,fruit=false){cyl(x,.95*scale,z,.24*scale,1.9*scale,.24*scale,'785337',1);for(let j=0;j<6;j++){let a=j*2.4;shape(leafMesh,x+Math.cos(a)*.6*scale,(2.1+rnd()*.6)*scale,z+Math.sin(a)*.6*scale,1.5*scale,1.35*scale,1.5*scale,['6c884c','4e7244','879b55'][j%3]);if(fruit&&j<5)ball(x+Math.cos(a)*1.0*scale,1.9*scale,z+Math.sin(a)*.9*scale,.19,.19,.19,'cf9751')} }
 box(0,-.28,0,22,.42,20,'677b50',2);box(0,-.035,0,14.4,.14,12.4,'b6a681',2);
 for(let i=0;i<20;i++){let z=-5.7+i*.60;box(.3+Math.sin(i*.52)*.30,.051,z,.93,.10,.49,['969489','b1aa92','a6a18a'][i%3],2)}
-for(let i=0;i<10;i++)box(.8+i*.47,.053,-1.0,.41,.095,.7,i%2?'aaa18c':'9a9785',2);
+for(let i=0;i<6;i++)box(.8+i*.47,.053,-1.0,.41,.095,.7,i%2?'aaa18c':'9a9785',2);
 function fence(x,z,w,d){box(x,.62,z,w,1.24,d,E,2);box(x,1.26,z,w+.07,.13,d+.07,R);obstacle(x,z,w,d)}
 fence(-7.1,0,.25,12.3);fence(0,-6.1,14.2,.25);fence(7.1,0,.25,12.3);fence(-3.95,6.1,6.3,.25);fence(4.3,6.1,5.5,.25);
 for(let x of [-.76,1.45]){plank(x,1.13,6.1,.19,2.3,.21,D)}
@@ -82,17 +82,22 @@ function room(cx,cz,w,d,rot,id,furnish){
  for(let k=0;k<12;k++)part(-w/2+(k+.5)*w/12,.137,0,w/12-.012,.015,d,['a47d56','977451','ab855e'][k%3],1);
  wall(0,1.28,-d/2,w,2.55,.15);
  for(let side of [-1,1]){
-  let x=side*w/2,hasOpening=(id==='bedroom'&&side===1)||(id==='healing');
-  if(!hasOpening){wall(x,1.28,0,.15,2.55,d);continue}
-  // Side-facing earthen arch. The opening continues into an indoor connector.
-  let mid=.94,r=.62,L=mid-r,U=mid+r;
+  let x=side*w/2,arch=(id==='bedroom'&&side===1)||(id==='healing'&&side===-1),utility=(id==='bathroom'&&side===1)||(id==='kitchen'&&side===-1);
+  if(!arch&&!utility){wall(x,1.28,0,.15,2.55,d);continue}
+  let mid=arch?.94:.76,r=arch?.62:.70,L=mid-r,U=mid+r;
   wall(x,1.28,(-d/2+L)/2,.15,2.55,L+d/2);
   wall(x,1.28,(U+d/2)/2,.15,2.55,d/2-U);
-  for(let i=0;i<18;i++){let z=L+(i+.5)*2*r/18,base=1.55+Math.sqrt(Math.max(0,r*r-(z-mid)**2));part(x,base+(2.55-base)/2,z,.15,2.55-base,2*r/18+.008,E,2)}
-  for(let i=0;i<=20;i++){let t=Math.PI*i/20,z=mid+Math.cos(t)*r,y=1.55+Math.sin(t)*r;part(x,y,z,.20,.09,.10,'ad815a',2)}
-  for(let zz of [L,U])part(x,.78,zz,.20,1.55,.09,'ad815a',2);
-  // Folded linen curtain, kept clear of opening to allow physical walking.
-  for(let i=0;i<5;i++)part(x-.11*side,.83,L+.04+i*.025,.085,1.61,.04,i%2?'c7b99f':'ded1b9',3);
+  if(arch){
+   for(let i=0;i<18;i++){let z=L+(i+.5)*2*r/18,base=1.55+Math.sqrt(Math.max(0,r*r-(z-mid)**2));part(x,base+(2.55-base)/2,z,.15,2.55-base,2*r/18+.008,E,2)}
+   for(let i=0;i<=20;i++){let t=Math.PI*i/20,z=mid+Math.cos(t)*r,y=1.55+Math.sin(t)*r;part(x,y,z,.20,.09,.10,'ad815a',2)}
+   for(let zz of [L,U])part(x,.78,zz,.20,1.55,.09,'ad815a',2);
+   for(let i=0;i<5;i++)part(x-.11*side,.83,L+.04+i*.025,.085,1.61,.04,i%2?'c7b99f':'ded1b9',3);
+  }else{
+   // Wide, simple rectangular opening for the utility wing.
+   part(x,2.33,mid,.16,.44,2*r,E,2);
+   for(let zz of [L,U])part(x,1.06,zz,.22,2.12,.09,D,1);
+   part(x,2.12,mid,.22,.12,2*r+.10,D,1);
+  }
  }
 
  // Real openings, collision rectangles are walls only, not entire rooms.
@@ -140,7 +145,7 @@ room(.65,-4.0,3.6,3.5,0,'healing',(p,s)=>{
 room(5.15,-3.55,3.65,3.35,-Math.PI/2,'bathroom',(p,s)=>{
  p(-.8,.11,-.68,1.04,.23,1.43,'deded2');for(let x of [-1.27,-.33])p(x,.45,-.68,.10,.67,1.43,'deded2');for(let z of [-1.35,-.01])p(-.8,.45,z,.94,.67,.10,'deded2');p(-.8,.40,-.68,.83,.04,1.20,'8ea6a0');p(-1.29,1.45,-.55,.06,1.42,.06,'9da6a2');p(-1.10,2.14,-.55,.36,.045,.045,'9da6a2');p(-.94,2.09,-.55,.20,.05,.20,'aab5b1',0,'',cylinder);s(-.8,-.68,1.04,1.43);
  p(.89,.065,-.75,.66,.11,.88,'e4e2d9');p(.89,.128,-.88,.33,.025,.39,'74827a');p(.89,.14,-.51,.25,.025,.17,'9db2ae');p(.89,.154,-.70,.40,.03,.04,'e4e2d9');p(.89,.89,-1.43,.46,.37,.16,'e4e2d9');s(.89,-.75,.66,.88);
- p(1.42,.54,.51,.54,.76,.55,W,1);p(1.42,.92,.51,.63,.10,.62,'e2e3d8');p(1.42,.98,.51,.43,.02,.42,'a1b3ac');p(1.62,1.10,.51,.06,.24,.06,'a3aaa4');s(1.42,.51,.54,.55);
+ p(-1.39,.54,.72,.54,.76,.55,W,1);p(-1.39,.92,.72,.63,.10,.62,'e2e3d8');p(-1.39,.98,.72,.43,.02,.42,'a1b3ac');p(-1.60,1.10,.72,.06,.24,.06,'a3aaa4');s(-1.39,.72,.54,.55);
 });
 room(5.15,.40,4.02,3.35,-Math.PI/2,'kitchen',(p,s)=>{
  p(-1.25,.46,-.95,.95,.88,.91,E,2);p(-1.25,.94,-.95,.64,.14,.64,'42493d',0,'',cylinder);p(-1.25,.45,-.46,.36,.33,.035,D);p(-1.25,1.56,-1.30,.15,1.5,.15,'413e35',0,'',cylinder);p(-1.25,1.08,-.95,.49,.20,.49,'b7a16b',1,'',cylinder);s(-1.25,-.95,.95,.91);
@@ -155,24 +160,12 @@ function roof(cx,cz,length,halfBack,halfFront,rot=0,ridge=3.48){let c=Math.cos(r
 // Bedroom–healing connector: shared floor and two openings through the partition.
 box(-1.475,.074,-3.06,.65,.14,1.32,'a3815b',1);
 for(let [z,d] of [[-4.705,2.09],[-2.345,.19]]){box(-1.475,1.28,z,.65,2.55,d,E,2);obstacle(-1.475,z,.65,d)}
-// L-shaped indoor passage between the rear wing and the kitchen/bath wing.
-// It attaches to the healing room's side arch, and both existing courtyard-side doors.
-const corridor={x:2.99,minX:2.36,maxX:3.52,minZ:-3.80,maxZ:2.15};
-box(2.99,.074,-.825,1.16,.14,5.95,'a07d58',1);
-for(let z=-3.65;z<2.13;z+=.22)box(2.99,.15,z,1.12,.018,.205,'aa8b66',1);
-function passageWall(x,z,w,d){let o=box(x,1.27,z,w,2.54,d,E,2);cutWalls.push(o);obstacle(x,z,w,d)}
-// End wall at north; south end opens onto the garden.
-passageWall(2.99,-3.80,1.16,.14);
-// The healing-room wall forms the west wall north of z=-2.25.
-// Between the courtyard and the passage, add one open doorway for direct access.
-passageWall(2.40,-1.83,.14,.84);
-passageWall(2.40,.94,.14,2.32);
-let jo=box(2.40,2.30,-.73,.14,.46,1.36,E,2);cutWalls.push(jo);
-// Cover the short connector without blocking the doorway.
-roofbox(2.99,2.73,-.825,1.28,.15,6.1,'73776c',2);
-for(let z=-3.7;z<2.25;z+=.3)roofbox(2.99,2.83,z,1.28,.055,.055,'85887a',0);
-plank(2.40,2.55,-.825,.17,.16,5.95,D);
-
+// Kitchen–bathroom share one short threshold. No connecting hallway or maze.
+box(4.39,.074,-1.668,1.40,.14,.21,'a3815b',1);
+for(let [x,w] of [[3.5825,.215],[5.9575,1.735]]){box(x,1.28,-1.668,w,2.55,.12,E,2);obstacle(x,-1.668,w,.12)}
+const linkDoor={closed:false,object:box(3.69,1.06,-1.10,.075,2.03,1.12,W,1,'partition')};
+function toggleLinkDoor(){if(!linkDoor.closed&&mode==='walk'&&Math.abs(eye[0]-4.39)<.79&&Math.abs(eye[2]+1.668)<.28)return;linkDoor.closed=!linkDoor.closed;shadowDirty=true;linkDoor.object.center=linkDoor.closed?[4.39,1.06,-1.668]:[3.69,1.06,-1.10];linkDoor.object.scale=linkDoor.closed?[1.40,2.03,.075]:[.075,2.03,1.12]}
+for(let z=-2.9;z<1.2;z+=.53)box(2.90,.049,z,.75,.092,.45,'a9a18a',2);
 roof(-1.42,-4,8.55,1.9,3.0,0);roof(5.15,-1.56,8.45,1.90,1.90,-Math.PI/2);
 box(-1.42,.12,-1.77,8.4,.24,1.4,'898678',2);box(-1.42,.045,-.97,8.4,.09,.22,'aaa08e',2);
 for(let x of [-5.43,-2.08,.02,2.74]){plank(x,1.27,-1.12,.15,2.4,.15,D);obstacle(x,-1.12,.15,.15)}
@@ -193,7 +186,7 @@ box(5.4,.13,3.55,.95,.26,1.10,'919481',2,'water');obstacle(5.4,3.55,.95,1.10);fo
 for(let i=0;i<12;i++){let x=-9+rnd()*18,z=-8.4-rnd()*2;tree(x,z,.9+rnd()*.6)}for(let i=0;i<5;i++){tree(-9+i*.25,-4+i*2.5,.85+rnd()*.5);tree(9-i*.15,-4+i*2.5,.8+rnd()*.5)}
 marker('bedroom','卧室',-3.17,1.65,-2.08);marker('healing','疗愈室',1.08,1.65,-2.08);marker('bathroom','卫浴',3.34,1.5,-3.12);marker('kitchen','厨房',3.34,1.5,.83);
 marker('tea','茶廊',-1.45,.87,-1.63);marker('vegetables','菜地',-4.9,.65,1.5);marker('orchard','果树',-6.0,2.35,2.2);marker('compost','堆肥',-5.45,1.02,-3.9);marker('herbs','香草',2.65,.75,3.05);marker('water','灰水',5.4,.75,3.55);
-marker('hall','室内过道',2.99,1.35,-.2);marker('book','我的书',-3.01,1.05,-5.12);marker('curtain','布帘',-3.68,1.35,-2.08);marker('stove','火箭炕',-3.7,.85,-5.3);marker('altar','佛像',-.5,.85,-5.18);
+marker('partition','联通门',4.39,1.55,-1.668);marker('book','我的书',-3.01,1.05,-5.12);marker('curtain','布帘',-3.68,1.35,-2.08);marker('stove','火箭炕',-3.7,.85,-5.3);marker('altar','佛像',-.5,.85,-5.18);
 for(let id of ['healing','bathroom','kitchen']){let r=rooms[id];marker('door-'+id,'门',r.door[0],1.25,r.door[1])}
 // Warm lamps and a few gentle floating fireflies; not walk obstacles.
 const glowObjects=[],flies=[];
@@ -204,23 +197,24 @@ const ortho=(l,r,b,t,n,f)=>[2/(r-l),0,0,0,0,2/(t-b),0,0,0,0,-2/(f-n),0,-(r+l)/(r
 const lightVP=mm(ortho(-13,13,-13,13,.4,48),view([-12,17,13],[0,0,-1]));
 function renderShadow(){if(!shadow||!shadowDirty)return;shadowDirty=false;let {sp,su,fb,size,ap:pos}=shadow;gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,size,size);gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(sp);gl.uniformMatrix4fv(su.lightVP,false,new Float32Array(lightVP));let mesh=null;for(let o of objects){if(!o.visible||o.fly||o.lamp||o.avatar)continue;if(o.mesh!==mesh){mesh=o.mesh;gl.bindBuffer(gl.ARRAY_BUFFER,mesh.buffer);gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0)}gl.uniform3fv(su.center,o.center);gl.uniform3fv(su.scale,o.scale);gl.uniform1f(su.spin,o.spin);gl.uniform1f(su.tilt,o.tilt||0);gl.drawArrays(gl.TRIANGLES,0,mesh.count)}gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.useProgram(prog)}
 const $=id=>document.getElementById(id),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const desc={hall:'从疗愈室直接进入这条有屋顶的室内过道，通往厨房和卫浴，不必绕行院子。',tea:'檐下喝茶、写字、占卜，也可以移开茶桌练习瑜伽。',vegetables:'几畦应季蔬菜，为一个人的餐桌而种。',orchard:'沿院墙种几棵果树，随四季生长。',compost:'落叶和菜叶的堆肥角；不处理人体排泄物。',herbs:'靠近厨房的香料与草药地。',water:'独立的灰水处理区域，实际管线与灌溉需依当地要求确定。',bedroom:'小床、书桌、火箭炕，以及通往另一个世界的书。',healing:'按摩床、香与佛像，一处安静的空间。',kitchen:'土灶、蒸笼、电磁炉和日常厨房家当。',bathroom:'浴缸、淋浴和尿粪分离式节水蹲厕。'};
+const desc={partition:'厨房与卫浴之间的独立门。',tea:'檐下喝茶、写字、占卜，也可以移开茶桌练习瑜伽。',vegetables:'几畦应季蔬菜，为一个人的餐桌而种。',orchard:'沿院墙种几棵果树，随四季生长。',compost:'落叶和菜叶的堆肥角；不处理人体排泄物。',herbs:'靠近厨房的香料与草药地。',water:'独立的灰水处理区域，实际管线与灌溉需依当地要求确定。',bedroom:'小床、书桌、火箭炕，以及通往另一个世界的书。',healing:'按摩床、香与佛像，一处安静的空间。',kitchen:'土灶、蒸笼、电磁炉和日常厨房家当。',bathroom:'浴缸、淋浴和尿粪分离式节水蹲厕。'};
 let mode='orbit',viewStyle='third',az=-.20,el=.63,dist=19,eye=[.35,1.65,7.4],yaw=0,pitch=-.055,cam,look,vp,aspect=1,night=false,showRoofs=true;const target=[0,0.80,-.3],keys=new Set(),markLayer=$('markers'),info=$('info');let current=null,autoPath=[],avatarHeading=0,stepPhase=0;const fov=.88;let currentFov=fov;
-const names={hall:'室内过道',yard:'庭院',bedroom:'卧室',healing:'疗愈工作室',bathroom:'卫浴',kitchen:'厨房',tea:'茶廊'};
+const names={hall:'联通门',yard:'庭院',bedroom:'卧室',healing:'疗愈工作室',bathroom:'卫浴',kitchen:'厨房',tea:'茶廊'};
 const photoLinks={bedroom:'bedroom.html?v=9',healing:'healing.html',kitchen:'kitchen.html?v=3',bathroom:'bathroom.html?v=udft'};
 const stops={yard:{inside:[.35,1.65,4.9],yaw:0},tea:{inside:[-.65,1.65,-1.0],yaw:.5}};
-function roomAt(x,z){for(let [id,r] of Object.entries(rooms)){let X=x-r.center[0],Z=z-r.center[2],lx=r.c*X-r.s*Z,lz=r.s*X+r.c*Z;if(Math.abs(lx)<r.w/2-.06&&Math.abs(lz)<r.d/2-.06)return id}if(x>2.36&&x<3.53&&z>-3.8&&z<2.16)return 'hall';if(x>-1.81&&x<-1.14&&z>-3.65&&z<-2.44)return 'hall';return 'yard'}
+function roomAt(x,z){for(let [id,r] of Object.entries(rooms)){let X=x-r.center[0],Z=z-r.center[2],lx=r.c*X-r.s*Z,lz=r.s*X+r.c*Z;if(Math.abs(lx)<r.w/2-.06&&Math.abs(lz)<r.d/2-.06)return id}if(x>3.66&&x<5.12&&z>-1.82&&z<-1.48)return 'hall';if(x>-1.81&&x<-1.14&&z>-3.65&&z<-2.44)return 'hall';return 'yard'}
 let curtainOpen=true;const originalCurtain=curtains.map(o=>o.center.slice());
 function toggleCurtain(){shadowDirty=true;curtainOpen=!curtainOpen;for(let i=0;i<curtains.length;i++){let o=curtains[i];o.center=originalCurtain[i].slice();o.scale[0]=curtainOpen?.045:.31;if(!curtainOpen)o.center[0]=-3.9+.15+i*.29}$('detailText').textContent=curtainOpen?'帘子已束起，可以穿过拱门。':'帘子拉上了，点击再次打开。'}
 function toggleDoor(id){shadowDirty=true;let d=privateDoors[id];if(!d)return;if(!d.closed&&Math.hypot(eye[0]-rooms[id].door[0],eye[2]-rooms[id].door[1])<.28&&mode==='walk')return;d.closed=!d.closed;d.door.center=d.closed?[d.shut[0],1.06,d.shut[1]]:d.open.slice();d.door.scale=d.closed?[d.w,2.03,.075]:[.075,2.03,1.08];$('detailText').textContent=d.closed?'门已关上。':'门已打开。'}
 function interact(id){
+ if(id==='partition'){toggleLinkDoor();inspect(id);return}
  if(id==='curtain'){toggleCurtain();inspect(id);return}
  if(id.startsWith('door-')){toggleDoor(id.slice(5));inspect(id);return}
  inspect(id)
 }
-function inspect(id){const p=points.find(p=>p.id===id);if(!p)return;current=p;$('detailTitle').textContent=p.name;$('detailText').textContent=desc[id]||({book:'Grassroots Immortals: Exploring Non-Capitalist Lifestyles in Contemporary Rural China',curtain:curtainOpen?'布帘已束起。':'布帘已拉上。',stove:'冬天可以在火箭炕旁取暖。',altar:'小佛像和安静的疗愈空间。'}[id]||'');if(id.startsWith('door-'))$('detailText').textContent=privateDoors[id.slice(5)].closed?'门已关上。':'门已打开。';
+function inspect(id){const p=points.find(p=>p.id===id);if(!p)return;current=p;$('detailTitle').textContent=p.name;$('detailText').textContent=desc[id]||({book:'Grassroots Immortals: Exploring Non-Capitalist Lifestyles in Contemporary Rural China',curtain:curtainOpen?'布帘已束起。':'布帘已拉上。',stove:'冬天可以在火箭炕旁取暖。',altar:'小佛像和安静的疗愈空间。'}[id]||'');if(id==='partition')$('detailText').textContent=linkDoor.closed?'联通门已关上。':'联通门已打开。';if(id.startsWith('door-'))$('detailText').textContent=privateDoors[id.slice(5)].closed?'门已关上。':'门已打开。';
  $('roomLinks').hidden=!(id in rooms||id==='tea');$('enterPhoto').hidden=!photoLinks[id];if(photoLinks[id])$('enterPhoto').href=photoLinks[id];$('bookActions').hidden=id!=='book';let actions=$('objectActions');actions.hidden=true;actions.replaceChildren();
- if(id==='curtain'||id.startsWith('door-')){actions.hidden=false;let b=document.createElement('button');b.textContent=id==='curtain'?(curtainOpen?'拉上布帘':'束起布帘'):(privateDoors[id.slice(5)].closed?'开门':'关门');b.onclick=()=>interact(id);actions.appendChild(b)}
+ if(id==='partition'||id==='curtain'||id.startsWith('door-')){actions.hidden=false;let b=document.createElement('button');b.textContent=id==='partition'?(linkDoor.closed?'开门':'关门'):id==='curtain'?(curtainOpen?'拉上布帘':'束起布帘'):(privateDoors[id.slice(5)].closed?'开门':'关门');b.onclick=()=>interact(id);actions.appendChild(b)}
  info.hidden=false
 }
 function moveTo(id){let dest=rooms[id]||stops[id];if(!dest)return;if(privateDoors[id]&&privateDoors[id].closed)toggleDoor(id);if(id==='bedroom'&&!curtainOpen)toggleCurtain();eye=dest.inside.slice();yaw=dest.yaw;pitch=-.045;modeSet('walk');setArea(id)}
@@ -248,6 +242,8 @@ function free(x,z){
  if(x<=-6.78||x>=6.78||z<=-5.8||z>=8.35)return false;
  if(z>5.88&&(x<-.59||x>1.23))return false;
  if(coll.some(a=>x>a[0]&&x<a[1]&&z>a[2]&&z<a[3]))return false;
+ if(linkDoor.closed&&Math.abs(x-4.39)<.89&&Math.abs(z+1.668)<.23)return false;
+ if(!linkDoor.closed&&Math.abs(x-3.69)<.22&&Math.abs(z+1.10)<.70)return false;
  if(!curtainOpen&&Math.abs(x+3.17)<.90&&Math.abs(z+2.25)<.20)return false;
  for(let [id,d] of Object.entries(privateDoors)){if(d.closed){let X=x-rooms[id].door[0],Z=z-rooms[id].door[1],lx=d.c*X-d.s*Z,lz=d.s*X+d.c*Z;if(Math.abs(lx)<d.w/2+.18&&Math.abs(lz)<.22)return false}}
  return true
