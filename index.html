@@ -1,21 +1,29 @@
 <!doctype html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>林间小院 · Forest Yin</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>林间小院 · Forest Yin</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#edece2;color:#343e30;font:16px/1.7 Georgia,"Noto Serif SC","Songti SC",serif}main{max-width:1080px;margin:auto;padding:clamp(24px,6vw,72px)}header{display:flex;justify-content:space-between;gap:16px;align-items:center;border-bottom:1px solid #c7c9b7;padding-bottom:18px}a{color:inherit}header a{font-size:14px;text-decoration:none}h1{font-weight:400;font-size:clamp(38px,6vw,64px);line-height:1.2;margin:40px 0 10px}p{margin:0 0 22px;color:#616a58}.room{display:block;text-decoration:none;overflow:hidden;border-radius:8px;background:#f8f6ec;box-shadow:0 8px 32px #3b422a15;border:1px solid #c8c9b7;transition:transform .2s}.room:hover{transform:translateY(-4px)}.room img{width:100%;display:block;aspect-ratio:3/2;object-fit:cover}.room div{display:flex;align-items:center;justify-content:space-between;padding:18px 22px}.room strong{font-size:22px;font-weight:400}.room span{font-size:14px;color:#586c4a}.grid{display:grid;grid-template-columns:3fr 1fr;gap:22px;align-items:start}aside{border:1px solid #c7c9b7;border-radius:8px;padding:20px}aside h2{font-size:16px;margin:0 0 12px;font-weight:400}aside ul{padding:0;margin:0;list-style:none}aside li{padding:8px 0;border-top:1px solid #d4d5c8;color:#727662;font-size:14px}footer{margin-top:30px;color:#737963;font-size:13px}@media(max-width:650px){.grid{grid-template-columns:1fr}}
-.rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}@media(max-width:800px){.rooms{grid-template-columns:1fr}}
-</style>
-</head>
-<body><main>
+:root{color-scheme:light;--paper:#eeeee4;--ink:#304032;--muted:#65705b;--line:#c7cbb9;--green:#354a38}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 Georgia,"Noto Serif SC","Songti SC",serif}main{max-width:1260px;margin:auto;padding:clamp(18px,4vw,48px)}a{color:inherit}header{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding-bottom:15px}header a{text-decoration:none;font-size:14px}h1{font-weight:400;font-size:clamp(38px,6vw,65px);line-height:1.1;margin:28px 0 6px}.intro{color:var(--muted);margin:0 0 24px}.scene{position:relative;isolation:isolate;overflow:hidden;border:1px solid #b6bcaa;border-radius:12px;box-shadow:0 12px 40px #2b3c2820}.scene img{display:block;width:100%;height:auto}.pin{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);border:1px solid #fff8;box-shadow:0 3px 12px #0007;background:#28392deb;color:#fffaf0;border-radius:100px;padding:6px 12px;white-space:nowrap;font:inherit;font-size:clamp(10px,1.3vw,15px);text-decoration:none;cursor:pointer;line-height:1.35;transition:background .15s,scale .15s}.pin:hover,.pin:focus-visible{background:#111e14;scale:1.08;outline:2px solid #fff;outline-offset:2px}.pin[data-place]{background:#f4efdbf5;color:#26382a;border-color:#fff}.scene-actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}button,.scene-actions a{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:7px;background:#f7f5eb;padding:7px 13px;text-decoration:none;cursor:pointer;font-size:14px}button:hover,.scene-actions a:hover{background:#dce4d0}.section-title{font-size:22px;font-weight:400;margin:32px 0 12px}.rooms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.room{display:block;border-radius:8px;overflow:hidden;background:#f8f6ec;text-decoration:none;border:1px solid var(--line)}.room img{width:100%;display:block;aspect-ratio:3/2;object-fit:cover}.room div{padding:12px;display:flex;justify-content:space-between;align-items:center;gap:4px}.room strong{font-weight:400;font-size:17px}.room span{font-size:13px;color:var(--muted)}.room:hover{box-shadow:0 4px 16px #33432a22}dialog{width:min(410px,calc(100% - 30px));border:1px solid var(--line);border-radius:14px;padding:26px;background:#faf7e9;color:var(--ink);box-shadow:0 15px 60px #0004}dialog::backdrop{background:#17261992}dialog h2{font-size:25px;font-weight:400;margin:0 0 12px}dialog p{margin:0 0 20px}dialog button{float:right}@media(max-width:720px){.rooms{grid-template-columns:repeat(2,minmax(0,1fr))}.pin{padding:4px 6px}.room strong{font-size:15px}}@media(max-width:480px){.pin{font-size:10px}.pin[data-place]{padding:3px 4px}.scene{border-radius:6px}}
+</style></head><body><main>
 <header><span>Forest Yin · 林间小院</span><a href="https://gxgu2003-hash.github.io/chuanmen/index.html">返回人类社区 ↗</a></header>
-<h1>林间小院</h1><p>一座山里的家，慢慢建造。</p>
-<div class="grid"><div class="rooms">
-<a class="room" href="bedroom.html?v=9"><img src="bedroom.png" alt="泥土墙、低矮木床、内嵌书架、木桌与火箭炕的小卧室"><div><strong>卧室</strong><span>进去看看 →</span></div></a>
-<a class="room" href="healing.html"><img src="healing.png" alt="简朴的疗愈工作室，按摩床、树枝艺术和小佛像"><div><strong>疗愈工作室</strong><span>进去看看 →</span></div></a>
-<a class="room" href="kitchen.html?v=3"><img src="kitchen-fridge.png" alt="小厨房里的土灶、竹蒸笼、电磁炉和厨具"><div><strong>厨房</strong><span>进去看看 →</span></div></a>
-<a class="room" href="bathroom.html?v=udft"><img src="bathroom-udft.png" alt="小卫浴、尿粪分离蹲厕、浴缸、淋浴与洗手池"><div><strong>卫浴</strong><span>进去看看 →</span></div></a></div>
-<aside><h2>尚在建造</h2><ul><li>庭院与菜地</li></ul></aside>
-</div><footer>小院仍在慢慢建造。</footer>
-</main></body></html>
+<h1>林间小院</h1><p class="intro">点开一扇门，或者在院子里走走。</p>
+<div class="scene" aria-label="小院全景，点击不同区域探索"><img src="courtyard-veranda.png" alt="山林里的单层土木小院，茶廊、菜畦、果树、堆肥和草药围绕房屋。">
+<a class="pin" style="--x:37%;--y:30%" href="bedroom.html?v=9">卧室</a>
+<a class="pin" style="--x:60%;--y:30%" href="healing.html">疗愈工作室</a>
+<a class="pin" style="--x:75%;--y:39%" href="bathroom.html?v=udft">卫浴</a>
+<a class="pin" style="--x:88%;--y:50%" href="kitchen.html?v=3">厨房</a>
+<button class="pin" style="--x:47.5%;--y:37%" type="button" data-place="tea">茶廊</button>
+<button class="pin" style="--x:28%;--y:54%" type="button" data-place="vegetables">菜地</button>
+<button class="pin" style="--x:13%;--y:24%" type="button" data-place="orchard">果树</button>
+<button class="pin" style="--x:21%;--y:36%" type="button" data-place="compost">堆肥区</button>
+<button class="pin" style="--x:68%;--y:42%" type="button" data-place="water">灰水处理</button>
+<button class="pin" style="--x:74%;--y:59%" type="button" data-place="herbs">香料与草药</button>
+</div>
+<nav class="scene-actions" aria-label="庭院探索"><button data-place="tea">茶廊</button><button data-place="vegetables">菜地</button><button data-place="orchard">果树</button><button data-place="herbs">香料与草药</button><button data-place="compost">堆肥区</button><button data-place="water">灰水处理</button></nav>
+<h2 class="section-title">屋子</h2><div class="rooms">
+<a class="room" href="bedroom.html?v=9"><img src="bedroom.png" alt="卧室"><div><strong>卧室</strong><span>进入 →</span></div></a>
+<a class="room" href="healing.html"><img src="healing.png" alt="疗愈工作室"><div><strong>疗愈工作室</strong><span>进入 →</span></div></a>
+<a class="room" href="kitchen.html?v=3"><img src="kitchen-fridge.png" alt="厨房"><div><strong>厨房</strong><span>进入 →</span></div></a>
+<a class="room" href="bathroom.html?v=udft"><img src="bathroom-udft.png" alt="卫浴"><div><strong>卫浴</strong><span>进入 →</span></div></a></div>
+</main><dialog id="detail"><h2 id="detail-title"></h2><p id="detail-text"></p><button id="close">返回院子</button></dialog>
+<script>
+const places={tea:['茶廊','屋舍原有的长檐廊，沿卧室和疗愈室前方延伸，面向菜地。一张矮木桌、几个蒲团，无需另建房间。平时喝茶、读书、写字、占卜，移开桌子也能做瑜伽。冬天太冷，就回卧室的火箭炕边坐坐。'],vegetables:['菜地','几小畦应季蔬菜，按一人日常所需慢慢种植。'],orchard:['果树','几棵果树，在树荫下休息，随着季节采果。树种以后根据实际居住地决定。'],herbs:['香料与草药','厨房附近的一小片香草地，可以慢慢种下薄荷、紫苏、葱、迷迭香等喜欢的植物。'],compost:['堆肥区','为落叶、菜叶等有机材料留出一角。这里暂不处理人体排泄物。'],water:['灰水处理','卫浴生活灰水的独立处理区域。真实设计需根据当地要求、用水成分和土壤条件确定；未处理灰水不直接用于食用蔬菜。']};const box=document.querySelector('#detail');document.querySelectorAll('[data-place]').forEach(el=>el.addEventListener('click',()=>{let item=places[el.dataset.place];document.querySelector('#detail-title').textContent=item[0];document.querySelector('#detail-text').textContent=item[1];box.showModal()}));document.querySelector('#close').onclick=()=>box.close();box.addEventListener('click',e=>{if(e.target===box)box.close()});
+</script></body></html>
